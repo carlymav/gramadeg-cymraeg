@@ -1,53 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <style>.o{stroke:#5c0a14;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}</style>
-  </defs>
+  <defs><style>.o{stroke:#5c0a14;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}</style></defs>
   <rect width="512" height="512" fill="#00a33b"/>
   <circle cx="256" cy="250" r="215" fill="#14b84d"/>
-  <g transform="translate(-6 30) scale(0.9) translate(28 0)">
-  <!-- wings -->
-  <path class="o" d="M150 380 L60 300 L95 300 L70 250 L115 268 L110 215 L175 330 Z" fill="#a8061f"/>
-  <path class="o" d="M362 380 L452 300 L417 300 L442 250 L397 268 L402 215 L337 330 Z" fill="#a8061f"/>
-  <!-- body -->
-  <path class="o" d="M130 600 C130 400 175 350 256 350 C337 350 382 400 382 600 Z" fill="#d81e34"/>
-  <path class="o" d="M200 600 C200 440 220 395 256 395 C292 395 312 440 312 600 Z" fill="#ffd27a"/>
-  <path d="M215 430 H297 M208 462 H304 M204 494 H308 M202 526 H310" stroke="#e0a840" stroke-width="7" stroke-linecap="round"/>
-  <!-- horns -->
-  <path class="o" d="M175 140 C160 95 170 65 190 50 C192 85 205 110 215 125 Z" fill="#ffe6a8"/>
-  <path class="o" d="M337 140 C352 95 342 65 322 50 C320 85 307 110 297 125 Z" fill="#ffe6a8"/>
-  <!-- head spikes -->
-  <path class="o" d="M235 108 L256 70 L277 108 Z" fill="#a8061f"/>
-  <!-- ears/frills -->
-  <path class="o" d="M130 210 L80 180 L100 235 L78 262 L132 262 Z" fill="#a8061f"/>
-  <path class="o" d="M382 210 L432 180 L412 235 L434 262 L380 262 Z" fill="#a8061f"/>
-  <!-- head -->
-  <ellipse class="o" cx="256" cy="225" rx="135" ry="120" fill="#e3263c"/>
-  <!-- snout -->
-  <ellipse class="o" cx="256" cy="290" rx="100" ry="62" fill="#f04a5c"/>
-  <ellipse cx="226" cy="268" rx="9" ry="6" fill="#5c0a14"/>
-  <ellipse cx="286" cy="268" rx="9" ry="6" fill="#5c0a14"/>
-  <!-- smile -->
-  <path class="o" d="M196 292 C215 345 297 345 316 292 Z" fill="#7a0d1c"/>
-  <path d="M225 322 C240 312 272 312 287 322 C275 336 237 336 225 322 Z" fill="#ff8fa0"/>
-  <path d="M206 296 H306" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
-  <!-- cheeks -->
-  <ellipse cx="160" cy="265" rx="20" ry="12" fill="#ff8fa0" opacity=".8"/>
-  <ellipse cx="352" cy="265" rx="20" ry="12" fill="#ff8fa0" opacity=".8"/>
-  <!-- open eye -->
-  <ellipse class="o" cx="205" cy="200" rx="30" ry="34" fill="#ffffff"/>
-  <circle cx="212" cy="205" r="17" fill="#1b1b1b"/>
-  <circle cx="218" cy="198" r="6" fill="#ffffff"/>
-  <!-- wink -->
-  <path class="o" d="M282 205 C295 185 322 185 335 205" fill="none" stroke-width="10"/>
-  <path class="o" d="M280 170 L300 160 M330 160 L345 168" fill="none" stroke-width="8"/>
-  <path class="o" d="M180 158 C195 148 220 148 232 158" fill="none" stroke-width="8"/>
-  <!-- arm + thumbs up -->
-  <path class="o" d="M330 425 C362 418 380 405 388 385 L428 398 C420 432 392 455 345 462 Z" fill="#d81e34"/>
-  <!-- thumb -->
-  <path class="o" d="M378 330 C374 300 380 268 396 252 C412 238 432 248 428 270 C425 288 418 305 420 330 Z" fill="#e3263c"/>
-  <path class="o" d="M398 258 C404 250 418 248 422 258" fill="none" stroke-width="6"/>
-  <!-- fist with curled fingers -->
-  <rect class="o" x="360" y="322" width="100" height="88" rx="26" fill="#e3263c"/>
-  <path class="o" d="M372 345 C400 340 430 340 452 345 M372 367 C400 362 430 362 452 367 M374 389 C400 384 430 384 450 389" fill="none" stroke-width="6"/>
+  <g transform="translate(256 256) scale(0.88) translate(-256 -236)">
+  <!-- far wing (right) and near wing (left) -->
+  <path class="o" d="M350 385 L445 320 L415 312 L440 268 L398 280 L405 232 L330 345 Z" fill="#a8061f"/>
+  <path class="o" d="M175 375 L70 285 L108 288 L85 235 L130 255 L128 200 L200 330 Z" fill="#a8061f"/>
+  <!-- body, turned slightly to the right -->
+  <path class="o" d="M140 600 C135 420 180 352 262 350 C345 350 392 420 388 600 Z" fill="#d81e34"/>
+  <path class="o" d="M228 600 C228 450 250 398 290 396 C330 398 345 450 345 600 Z" fill="#ffd27a"/>
+  <path d="M244 432 H334 M238 464 H342 M234 496 H346 M232 528 H348" stroke="#e0a840" stroke-width="7" stroke-linecap="round"/>
+  <!-- far horn (smaller, behind) -->
+  <path class="o" d="M300 112 C312 75 330 55 352 48 C342 80 330 104 318 122 Z" fill="#f2d48a"/>
+  <!-- back spikes -->
+  <path class="o" d="M150 150 L118 118 L160 122 Z M132 200 L92 182 L135 172 Z" fill="#a8061f"/>
+  <path class="o" d="M222 96 L240 58 L262 98 Z" fill="#a8061f"/>
+  <!-- near ear frill -->
+  <path class="o" d="M128 222 L76 196 L96 246 L74 276 L134 270 Z" fill="#a8061f"/>
+  <!-- cranium -->
+  <ellipse class="o" cx="232" cy="210" rx="120" ry="112" fill="#e3263c"/>
+  <!-- near horn -->
+  <path class="o" d="M168 128 C150 88 158 58 178 40 C182 76 196 102 208 116 Z" fill="#ffe6a8"/>
+  <!-- snout, pointing right -->
+  <path class="o" d="M222 252 C230 214 290 206 352 214 C402 220 428 246 424 280 C420 318 380 336 320 336 C262 336 222 312 222 280 Z" fill="#f04a5c"/>
+  <!-- nostrils -->
+  <ellipse cx="392" cy="242" rx="8" ry="6" fill="#5c0a14" transform="rotate(-15 392 242)"/>
+  <ellipse cx="362" cy="236" rx="6" ry="4.5" fill="#5c0a14" transform="rotate(-15 362 236)"/>
+  <!-- mouth: open smile, raised on the winking (left) side -->
+  <path class="o" d="M244 264 C256 292 276 312 312 318 C350 322 384 308 398 286 C360 296 300 292 246 270 Z" fill="#7a0d1c"/>
+  <path d="M286 306 C304 298 340 298 360 306 C345 318 302 318 286 306 Z" fill="#ff8fa0"/>
+  <!-- fangs: short and rounded -->
+  <path d="M278 283 L288 306 L298 287 Z M350 292 L358 313 L368 291 Z" fill="#ffffff" stroke="#5c0a14" stroke-width="4" stroke-linejoin="round"/>
+  <!-- smile crease on the winking side -->
+  <path class="o" d="M232 256 C238 262 240 270 238 278" fill="none" stroke-width="6"/>
+  <!-- cheek pushed up by the smile -->
+  <ellipse cx="200" cy="258" rx="22" ry="13" fill="#ff8fa0" opacity=".85"/>
+  <!-- winking near eye -->
+  <path class="o" d="M168 208 C180 192 210 190 226 204" fill="none" stroke-width="10"/>
+  <path class="o" d="M170 214 L160 222 M224 208 L232 216" fill="none" stroke-width="6"/>
+  <path class="o" d="M164 172 C180 166 206 168 224 178" fill="none" stroke-width="8"/>
+  <!-- open far eye, looking at the viewer -->
+  <ellipse class="o" cx="282" cy="186" rx="25" ry="32" fill="#ffffff"/>
+  <circle cx="278" cy="192" r="15" fill="#1b1b1b"/>
+  <circle cx="283" cy="185" r="5.5" fill="#ffffff"/>
+  <path class="o" d="M262 138 C275 130 292 130 304 138" fill="none" stroke-width="8"/>
+  <!-- right arm (viewer's left) with thumbs up -->
+  <path class="o" d="M190 425 C160 418 140 404 134 384 L96 398 C104 432 132 455 180 462 Z" fill="#d81e34"/>
+  <path class="o" d="M126 330 C130 300 124 268 108 252 C92 238 72 248 76 270 C79 288 86 305 84 330 Z" fill="#e3263c"/>
+  <path class="o" d="M106 258 C100 250 86 248 82 258" fill="none" stroke-width="6"/>
+  <rect class="o" x="46" y="322" width="100" height="88" rx="26" fill="#e3263c"/>
+  <path class="o" d="M134 345 C106 340 76 340 54 345 M134 367 C106 362 76 362 54 367 M132 389 C106 384 76 384 56 389" fill="none" stroke-width="6"/>
   </g>
 </svg>
