@@ -1,69 +1,82 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs><style>.o{stroke:#5c0a14;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}</style></defs>
+  <defs><style>.o{stroke:#5c0a14;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}.g{stroke:#232323;stroke-linejoin:round;stroke-linecap:round}</style></defs>
   <rect width="512" height="512" fill="#00a33b"/>
   <circle cx="256" cy="262" r="215" fill="#14b84d"/>
-  <g id="art" transform="translate(256 262) scale(0.86) translate(-256 -236)">
-  <!-- big near wing (right), fanned out above the shoulder -->
+  <g transform="translate(256 262) scale(0.86) translate(-256 -236)">
+  <!-- far wing (left), peeking above the snout -->
+  <g transform="translate(20 28)">
+  <path class="o" d="M236 290 C200 220 160 140 112 70 Q120 120 66 138 Q110 160 96 200 Q160 196 200 280 Z" fill="#c92a40"/>
+  <path class="o" d="M232 282 C196 214 160 140 112 70 M222 270 C170 210 120 168 66 138 M214 276 C170 236 136 214 96 200" fill="none" stroke-width="6"/>
+  <path class="o" d="M112 70 L100 46 L122 64 Z" fill="#ffe6a8" stroke-width="5"/>
+  </g>
+  <!-- near wing (right), fanned out -->
   <path class="o" d="M328 398 C346 280 378 150 440 64 Q452 140 504 166 Q458 236 500 292 Q430 318 354 408 Z" fill="#e8485c"/>
   <path class="o" d="M336 392 C356 280 386 156 440 64 M342 384 C392 290 446 214 504 166 M350 396 C400 350 444 318 500 292" fill="none" stroke-width="7"/>
   <path class="o" d="M440 64 L450 38 L454 70 Z" fill="#ffe6a8" stroke-width="6"/>
-  <!-- far wing peeking behind the head (left) -->
-  <path class="o" d="M206 156 C186 120 168 96 140 80 Q148 112 120 128 Q150 132 150 160 Q172 150 190 172 Z" fill="#e8485c"/>
-  <path class="o" d="M204 156 C188 124 168 98 140 80 M196 162 C176 148 150 136 120 128" fill="none" stroke-width="6"/>
-  <!-- body and head, facing left -->
-  <g transform="translate(512 -18) scale(-1 1)">
-  <!-- body, turned slightly to the right -->
-  <path class="o" d="M140 720 C135 420 180 352 262 350 C345 350 392 420 388 720 Z" fill="#d81e34"/>
-  <path class="o" d="M228 720 C228 450 250 398 290 396 C330 398 345 450 345 720 Z" fill="#ffd27a"/>
-  <path d="M244 432 H334 M238 464 H342 M234 496 H346 M232 528 H348 M231 560 H349 M230 592 H350" stroke="#e0a840" stroke-width="7" stroke-linecap="round"/>
-  <!-- far horn (smaller, behind) -->
-  <path class="o" d="M300 112 C312 75 330 55 352 48 C342 80 330 104 318 122 Z" fill="#f2d48a"/>
-  <!-- back spikes -->
-  <path class="o" d="M150 150 L118 118 L160 122 Z M132 200 L92 182 L135 172 Z" fill="#a8061f"/>
-  <path class="o" d="M222 96 L240 58 L262 98 Z" fill="#a8061f"/>
-  <!-- near ear frill -->
-  <path class="o" d="M128 222 L76 196 L96 246 L74 276 L134 270 Z" fill="#a8061f"/>
-  <!-- cranium -->
-  <ellipse class="o" cx="232" cy="210" rx="120" ry="112" fill="#e3263c"/>
+  <!-- body, turned to the left -->
+  <path class="o" d="M372 720 C377 402 332 334 250 332 C167 332 120 402 124 720 Z" fill="#d81e34"/>
+  <path class="o" d="M284 720 C284 432 262 380 222 378 C182 380 167 432 167 720 Z" fill="#ffd27a"/>
+  <path d="M178 414 H268 M170 446 H274 M166 478 H278 M164 510 H280 M163 542 H281 M162 574 H282" stroke="#e0a840" stroke-width="7" stroke-linecap="round"/>
+  <!-- far horn, back spikes, near ear frill (behind head) -->
+  <path class="o" d="M236 110 C226 74 212 56 192 48 C198 78 206 102 214 122 Z" fill="#f2d48a"/>
+  <path class="o" d="M392 132 L428 112 L404 156 Z M402 184 L444 176 L404 212 Z" fill="#a8061f"/>
+  <path class="o" d="M300 86 L318 52 L334 92 Z" fill="#a8061f"/>
+  <path class="o" d="M386 214 L440 196 L418 244 L442 272 L380 266 Z" fill="#a8061f"/>
+  <!-- head with snout as one shape -->
+  <path class="o" d="M290 84 C360 82 402 132 402 192 C402 252 372 296 324 316 C286 332 218 334 180 322 C146 312 128 290 132 262 C136 236 158 216 194 210 C212 206 220 176 226 148 C236 106 258 86 290 84 Z" fill="#e3263c"/>
+  <!-- muzzle -->
+  <path d="M146 254 C156 232 196 222 236 226 C266 230 280 252 278 280 C274 306 236 320 194 318 C160 316 140 292 146 254 Z" fill="#f04a5c"/>
+  <ellipse cx="160" cy="242" rx="7" ry="5" fill="#5c0a14" transform="rotate(20 160 242)"/>
+  <ellipse cx="184" cy="236" rx="5" ry="4" fill="#5c0a14" transform="rotate(20 184 236)"/>
   <!-- near horn -->
-  <path class="o" d="M168 128 C150 88 158 58 178 40 C182 76 196 102 208 116 Z" fill="#ffe6a8"/>
-  <!-- snout, pointing right -->
-  <path class="o" d="M222 252 C230 214 290 206 352 214 C402 220 428 246 424 280 C420 318 380 336 320 336 C262 336 222 312 222 280 Z" fill="#f04a5c"/>
-  <!-- nostrils -->
-  <ellipse cx="392" cy="242" rx="8" ry="6" fill="#5c0a14" transform="rotate(-15 392 242)"/>
-  <ellipse cx="362" cy="236" rx="6" ry="4.5" fill="#5c0a14" transform="rotate(-15 362 236)"/>
-  <!-- mouth: open smile, raised on the winking (left) side -->
-  <path class="o" d="M244 264 C256 292 276 312 312 318 C350 322 384 308 398 286 C360 296 300 292 246 270 Z" fill="#7a0d1c"/>
-  <path d="M286 306 C304 298 340 298 360 306 C345 318 302 318 286 306 Z" fill="#ff8fa0"/>
-  <!-- fangs: short and rounded -->
-  <path d="M278 283 L288 306 L298 287 Z M350 292 L358 313 L368 291 Z" fill="#ffffff" stroke="#5c0a14" stroke-width="4" stroke-linejoin="round"/>
+  <path class="o" d="M336 100 C352 62 372 44 396 38 C388 70 374 96 360 116 Z" fill="#ffe6a8"/>
+  <!-- smile, raised on the winking (right) side, with friendly fangs -->
+  <path class="o" d="M168 280 C188 300 226 314 260 304 C278 298 290 284 294 260 C258 282 214 290 168 280 Z" fill="#7a0d1c"/>
+  <path d="M206 300 C222 292 252 290 268 296 C256 308 222 310 206 300 Z" fill="#ff8fa0"/>
+  <path d="M192 283 L199 302 L207 286 Z M252 285 L260 303 L267 282 Z" fill="#ffffff" stroke="#5c0a14" stroke-width="4" stroke-linejoin="round"/>
   <!-- cheek pushed up by the smile -->
-  <ellipse cx="200" cy="258" rx="22" ry="13" fill="#ff8fa0" opacity=".85"/>
+  <ellipse cx="338" cy="238" rx="22" ry="13" fill="#ff8fa0" opacity=".85"/>
+  <!-- eyebrows -->
+  <path class="o" d="M296 118 C312 110 336 110 352 118" fill="none" stroke-width="8"/>
+  <path class="o" d="M212 112 C222 104 238 102 250 108" fill="none" stroke-width="8"/>
+  <!-- open far eye -->
+  <ellipse class="o" cx="234" cy="166" rx="22" ry="29" fill="#ffffff" stroke-width="7"/>
+  <circle cx="230" cy="171" r="13" fill="#1b1b1b"/>
+  <circle cx="234" cy="165" r="5" fill="#ffffff"/>
   <!-- winking near eye -->
-  <path class="o" d="M168 208 C180 192 210 190 226 204" fill="none" stroke-width="10"/>
-  <path class="o" d="M170 214 L160 222 M224 208 L232 216" fill="none" stroke-width="6"/>
-  <path class="o" d="M164 172 C180 166 206 168 224 178" fill="none" stroke-width="8"/>
-  <!-- open far eye, looking at the viewer -->
-  <ellipse class="o" cx="282" cy="186" rx="25" ry="32" fill="#ffffff"/>
-  <circle cx="278" cy="192" r="15" fill="#1b1b1b"/>
-  <circle cx="283" cy="185" r="5.5" fill="#ffffff"/>
-  <path class="o" d="M262 138 C275 130 292 130 304 138" fill="none" stroke-width="8"/>
-  </g>
-  <!-- right arm (viewer's left) with thumbs up, below the snout -->
+  <path class="o" d="M298 176 C310 160 336 158 350 172" fill="none" stroke-width="9"/>
+  <!-- round glasses -->
+  <circle class="g" cx="324" cy="172" r="40" fill="#cfefff" fill-opacity=".28" stroke-width="9"/>
+  <ellipse class="g" cx="232" cy="168" rx="30" ry="38" fill="#cfefff" fill-opacity=".28" stroke-width="9"/>
+  <path class="g" d="M262 160 C270 152 278 152 284 160" fill="none" stroke-width="8"/>
+  <path class="g" d="M364 168 L398 160" fill="none" stroke-width="8"/>
+  <path d="M302 150 C310 142 322 140 330 142 M216 144 C222 138 230 136 236 138" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/>
+  <!-- near (left) arm with hand on hip -->
+  <path class="o" d="M332 368 C372 376 410 400 418 440 C424 470 404 492 378 490 L370 462 C386 458 392 446 386 432 C378 412 356 406 330 404 Z" fill="#d81e34"/>
+  <path class="o" d="M378 490 C362 492 350 484 350 472 C350 458 364 452 376 456 C386 460 390 478 378 490 Z" fill="#e3263c"/>
+  <!-- far (right) arm with thumbs up, below the snout -->
   <g transform="translate(-6 20)">
-  <path class="o" d="M214 440 C178 436 150 420 140 398 L104 414 C114 450 150 472 204 476 Z" fill="#d81e34"/>
-  <path class="o" d="M132 352 C136 324 130 300 116 286 C102 274 82 282 86 302 C89 318 94 334 92 352 Z" fill="#e3263c"/>
-  <path class="o" d="M114 292 C108 285 96 284 92 292" fill="none" stroke-width="6"/>
-  <rect class="o" x="56" y="344" width="100" height="86" rx="26" fill="#e3263c"/>
-  <path class="o" d="M144 366 C116 361 86 361 64 366 M144 388 C116 383 86 383 64 388 M142 410 C116 405 86 405 66 410" fill="none" stroke-width="6"/>
+    <path class="o" d="M214 440 C178 436 150 420 140 398 L104 414 C114 450 150 472 204 476 Z" fill="#d81e34"/>
+    <path class="o" d="M132 352 C136 324 130 300 116 286 C102 274 82 282 86 302 C89 318 94 334 92 352 Z" fill="#e3263c"/>
+    <path class="o" d="M114 292 C108 285 96 284 92 292" fill="none" stroke-width="6"/>
+    <rect class="o" x="56" y="344" width="100" height="86" rx="26" fill="#e3263c"/>
+    <path class="o" d="M144 366 C116 361 86 361 64 366 M144 388 C116 383 86 383 64 388 M142 410 C116 405 86 405 66 410" fill="none" stroke-width="6"/>
   </g>
   </g>
   <!-- small Welsh flag, top left -->
-  <g transform="translate(34 38) rotate(-6)">
-    <path d="M0 4 C26 -6 52 10 78 2 C92 -2 104 0 112 4 V76 C100 70 90 70 78 74 C52 82 26 66 0 76 Z" fill="#ffffff" stroke="#1d3b26" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M2.5 40 C26 32 52 46 78 38 C92 34 102 36 109.5 40 V73 C100 68 90 68 78 72 C52 80 26 64 2.5 73 Z" fill="#00a33b"/>
+  <g transform="translate(30 34) rotate(-6)">
+    <path d="M0 4 C26 -6 52 10 78 2 C92 -2 104 0 112 4 V76 C100 70 90 70 78 74 C52 82 26 66 0 76 Z" fill="#ffffff"/>
+    <path d="M0 40 C26 32 52 46 78 38 C92 34 104 36 112 40 V76 C100 70 90 70 78 74 C52 82 26 66 0 76 Z" fill="#00a33b"/>
+    <!-- flag dragon: head left, raised wings, curled tail, one paw raised -->
+    <g fill="#d30731" stroke="#d30731" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M50 44 L54 16 L60 30 L66 14 L70 30 L76 18 L74 42 Z" stroke-width="2"/>
+      <ellipse cx="60" cy="48" rx="17" ry="7" stroke-width="0"/>
+      <path d="M45 46 L34 34" stroke-width="7" fill="none"/>
+      <path d="M30 28 L38 32 L36 40 L24 40 L18 35 L27 34 Z" stroke-width="2"/>
+      <path d="M76 48 C88 50 94 44 96 34" stroke-width="4" fill="none"/>
+      <path d="M92 32 L100 28 L98 37 Z" stroke-width="2"/>
+      <path d="M48 52 L40 56 L36 52 M54 54 L52 64 M66 54 L68 64 M73 51 L78 61" stroke-width="4" fill="none"/>
+    </g>
     <path d="M0 4 C26 -6 52 10 78 2 C92 -2 104 0 112 4 V76 C100 70 90 70 78 74 C52 82 26 66 0 76 Z" fill="none" stroke="#1d3b26" stroke-width="5" stroke-linejoin="round"/>
-    <!-- tiny flag dragon -->
-    <path d="M24 46 C30 34 44 30 54 34 L60 24 L64 34 L72 30 L70 40 C80 40 88 34 92 26 C92 38 84 48 72 50 L74 60 L66 56 L62 62 L58 54 L46 58 L44 66 L38 58 L30 62 L32 52 Z" fill="#d30731"/>
   </g>
 </svg>
