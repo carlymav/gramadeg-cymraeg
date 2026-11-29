@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="cy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gwirydd Cymraeg</title>
+<meta name="description" content="Check Welsh spelling and grammar on your phone using Cysill">
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root {
+    --bg: #f6f6f4; --card: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e2e2dd;
+    --accent: #c8102e; --accent-ink: #ffffff; --ok: #1f7a3d;
+    --spell: #d62839; --spell-bg: #fde7e9; --gram: #1f5fbf; --gram-bg: #e5eefc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141413; --card: #1f1f1d; --text: #ececea; --muted: #a3a39d; --line: #34342f;
+      --accent: #ff4d5e; --accent-ink: #1a0004; --ok: #5fd08a;
+      --spell: #ff6b78; --spell-bg: #3a1a1e; --gram: #7aa8ff; --gram-bg: #18263d;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; position: sticky; top: 0; background: var(--bg); z-index: 5;
+  }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  header h1 span { color: var(--accent); }
+  main { max-width: 680px; margin: 0 auto; padding: 0 16px 120px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  textarea {
+    width: 100%; min-height: 34vh; resize: vertical; border: 0; outline: 0; background: transparent;
+    color: var(--text); font: inherit; font-size: 18px; line-height: 1.6;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row.end { justify-content: flex-end; }
+  .muted { color: var(--muted); font-size: 14px; }
+  button, .btn {
+    font: inherit; font-size: 16px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); padding: 10px 14px; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.icon { padding: 8px 10px; }
+  button:disabled { opacity: .5; }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+  }
+  .bar .inner { max-width: 680px; margin: 0 auto; display: flex; gap: 8px; }
+  .bar button { flex: 1; justify-content: center; }
+  #result { font-size: 18px; line-height: 1.8; white-space: pre-wrap; word-wrap: break-word; }
+  mark { background: none; color: inherit; border-radius: 4px; padding: 0 1px; cursor: pointer; }
+  mark.spell { text-decoration: underline wavy var(--spell); text-underline-offset: 4px; background: var(--spell-bg); }
+  mark.gram { text-decoration: underline wavy var(--gram); text-underline-offset: 4px; background: var(--gram-bg); }
+  mark.active { outline: 2px solid currentColor; }
+  .issue { border-top: 1px solid var(--line); padding: 12px 0; }
+  .issue:first-child { border-top: 0; padding-top: 2px; }
+  .issue .word { font-weight: 600; }
+  .tag { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px; }
+  .tag.spell { color: var(--spell); background: var(--spell-bg); }
+  .tag.gram { color: var(--gram); background: var(--gram-bg); }
+  .sugg { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .sugg button { min-height: 38px; padding: 6px 12px; font-weight: 600; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .err { color: var(--spell); }
+  dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); width: min(560px, calc(100% - 32px)); padding: 18px; }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type=text], input[type=password], input[type=url] {
+    width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  }
+  .hidden { display: none !important; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gwirydd <span>Cymraeg</span></h1>
+  <div class="row">
+    <button class="icon" id="langBtn" aria-label="Switch language">EN</button>
+    <button class="icon" id="settingsBtn" aria-label="Settings">⚙︎</button>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <textarea id="input" placeholder="Teipiwch neu ludiwch frawddeg Gymraeg yma…" spellcheck="false" autocapitalize="sentences"></textarea>
+    <div class="row" style="justify-content:space-between">
+      <span class="muted" id="count">0 gair</span>
+      <div class="row">
+        <button id="pasteBtn" data-i18n="paste">Gludo</button>
+        <button id="clearBtn" data-i18n="clear">Clirio</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <div id="status" class="muted"></div>
+    <div id="result"></div>
+    <div class="row end" style="margin-top:10px">
+      <button id="copyBtn" data-i18n="copy">Copïo'r testun</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="issuesCard"><div id="issues"></div></div>
+
+  <div class="card hidden" id="setupCard">
+    <p style="margin-top:0" data-i18n-html="setupMsg"></p>
+    <button id="setupBtn" class="primary" data-i18n="addKey">Ychwanegu allwedd API</button>
+  </div>
+</main>
+
+<div class="bar">
+  <div class="inner">
+    <button id="ondeBtn" data-i18n="openOnline">Cysill Ar-lein ↗</button>
+    <button id="checkBtn" class="primary" data-i18n="check">Gwirio</button>
+  </div>
+</div>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2 style="margin:0 0 4px" data-i18n="settings">Gosodiadau</h2>
+    <p class="muted" data-i18n-html="keyHelp"></p>
+    <label for="apiKey" data-i18n="apiKey">Allwedd API Cysill</label>
+    <input type="password" id="apiKey" autocomplete="off" spellcheck="false">
+    <label for="endpoint" data-i18n="endpoint">Cyfeiriad yr API</label>
+    <input type="url" id="endpoint" spellcheck="false">
+    <p class="muted" data-i18n="endpointHelp"></p>
+    <div class="row end" style="margin-top:16px">
+      <button value="cancel" data-i18n="cancel">Canslo</button>
+      <button value="save" class="primary" id="saveSettings" data-i18n="save">Cadw</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const DEFAULT_ENDPOINT = 'https://api.techiaith.org/cysill/v1/';
+  const ONLINE_URL = 'https://www.bangor.ac.uk/cymorthcymraeg/cysill_ar_lein.php.en';
+
+  // ---------- storage (best effort) ----------
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  };
+
+  // ---------- i18n ----------
+  const T = {
+    cy: {
+      paste: 'Gludo', clear: 'Clirio', copy: "Copïo'r testun", check: 'Gwirio', openOnline: 'Cysill Ar-lein ↗',
+      settings: 'Gosodiadau', apiKey: 'Allwedd API Cysill', endpoint: 'Cyfeiriad yr API', cancel: 'Canslo', save: 'Cadw',
+      addKey: 'Ychwanegu allwedd API', placeholder: 'Teipiwch neu ludiwch frawddeg Gymraeg yma…',
+      words: n => `${n} gair`, checking: 'Wrthi’n gwirio…', noErrors: '✓ Dim gwallau wedi’u canfod.',
+      found: n => `${n} ${n === 1 ? 'mater' : 'mater'} wedi’u canfod. Tapiwch awgrym i’w dderbyn.`,
+      spell: 'Sillafu', gram: 'Gramadeg', noSugg: 'Dim awgrymiadau', ignore: 'Anwybyddu',
+      copied: 'Wedi copïo', copiedOpen: "Testun wedi'i gopïo — gludwch ef i Cysill Ar-lein.",
+      endpointHelp: 'Gadewch fel y mae oni bai bod Uned Technolegau Iaith Bangor yn rhoi cyfeiriad gwahanol i chi.',
+      keyHelp: 'Mae angen allwedd API am ddim gan Uned Technolegau Iaith Prifysgol Bangor (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). Caiff ei chadw ar y ddyfais hon yn unig.',
+      setupMsg: 'I wirio yn yr ap ei hun, ychwanegwch allwedd API Cysill. Neu tapiwch <b>Cysill Ar-lein</b> i gopïo’ch testun a’i agor ar wefan Bangor.',
+      failed: 'Methodd y gwiriad: ', tryOnline: 'Rhowch gynnig ar Cysill Ar-lein yn lle hynny.'
+    },
+    en: {
+      paste: 'Paste', clear: 'Clear', copy: 'Copy text', check: 'Check', openOnline: 'Cysill Online ↗',
+      settings: 'Settings', apiKey: 'Cysill API key', endpoint: 'API address', cancel: 'Cancel', save: 'Save',
+      addKey: 'Add API key', placeholder: 'Type or paste a Welsh sentence here…',
+      words: n => `${n} word${n === 1 ? '' : 's'}`, checking: 'Checking…', noErrors: '✓ No errors found.',
+      found: n => `${n} issue${n === 1 ? '' : 's'} found. Tap a suggestion to accept it.`,
+      spell: 'Spelling', gram: 'Grammar', noSugg: 'No suggestions', ignore: 'Ignore',
+      copied: 'Copied', copiedOpen: 'Text copied — paste it into Cysill Online.',
+      endpointHelp: 'Leave as is unless Bangor’s Language Technologies Unit gives you a different address.',
+      keyHelp: 'You need a free API key from Bangor University’s Language Technologies Unit (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). It is stored on this device only.',
+      setupMsg: 'To check inside the app, add a Cysill API key. Or tap <b>Cysill Online</b> to copy your text and open it on Bangor’s website.',
+      failed: 'Check failed: ', tryOnline: 'Try Cysill Online instead.'
+    }
+  };
+  let lang = store.get('lang', 'cy');
+  const t = k => T[lang][k];
+
+  const $ = id => document.getElementById(id);
+  const input = $('input');
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $('langBtn').textContent = lang === 'cy' ? 'EN' : 'CY';
+    document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+    document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+    input.placeholder = t('placeholder');
+    updateCount();
+    if (lastIssues) render();
+  }
+
+  // ---------- state ----------
+  let checkedText = '';
+  let lastIssues = null;
+
+  function updateCount() {
+    const n = (input.value.trim().match(/\S+/g) || []).length;
+    $('count').textContent = t('words')(n);
+  }
+
+  // ---------- API ----------
+  // Response shapes vary between Cysill API versions, so normalise defensively.
+  function normalise(data, text) {
+    let list = data && (data.result || data.results || data.errors_found || data.matches || data.errors || data.data);
+    if (data && data.success === false && !Array.isArray(list)) {
+      throw new Error((data.errors && data.errors.join ? data.errors.join(', ') : '') || 'API error');
+    }
+    if (!Array.isArray(list)) list = Array.isArray(data) ? data : [];
+    const out = [];
+    for (const e of list) {
+      if (!e || typeof e !== 'object') continue;
+      let start = num(e.start ?? e.offset ?? e.startIndex ?? e.from);
+      let length = num(e.length ?? e.len ?? e.errorLength);
+      if (length == null && e.end != null) length = num(e.end) - start;
+      const word = e.word ?? e.original ?? e.context ?? (start != null && length != null ? text.substr(start, length) : '');
+      if (start == null && word) start = text.indexOf(word);
+      if (start == null || start < 0) continue;
+      if (length == null) length = String(word).length;
+      let sugg = e.suggestions ?? e.replacements ?? e.alternatives ?? [];
+      if (typeof sugg === 'string') sugg = sugg.split(/[,|]/);
+      sugg = sugg.map(s => typeof s === 'string' ? s : (s.value ?? s.text ?? '')).map(s => s.trim()).filter(Boolean);
+      const isSpell = e.isSpelling ?? e.is_spelling ?? (e.type ? /spell|sillaf/i.test(e.type) : !e.message);
+      out.push({ start, length, word: text.substr(start, length), message: e.message ?? e.msg ?? e.description ?? '', suggestions: [...new Set(sugg)], spell: !!isSpell });
+    }
+    return out.sort((a, b) => a.start - b.start).filter((e, i, arr) => i === 0 || e.start >= arr[i - 1].start + arr[i - 1].length);
+  }
+  const num = v => (v === undefined || v === null || v === '' || isNaN(+v)) ? null : +v;
+
+  function buildUrl(text, extra = {}) {
+    const u = new URL(store.get('endpoint', DEFAULT_ENDPOINT));
+    u.searchParams.set('api_key', store.get('apiKey', ''));
+    u.searchParams.set('lang', lang === 'cy' ? 'cy' : 'en'); // language of the explanations
+    u.searchParams.set('text', text);
+    for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v);
+    return u.toString();
+  }
+
+  // JSONP fallback for when the API doesn't send CORS headers to browsers.
+  function jsonp(text) {
+    return new Promise((resolve, reject) => {
+      const cb = '__cysill' + Date.now();
+      const s = document.createElement('script');
+      const timer = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 15000);
+      function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
+      window[cb] = d => { cleanup(); resolve(d); };
+      s.onerror = () => { cleanup(); reject(new Error('network')); };
+      s.src = buildUrl(text, { callback: cb });
+      document.head.appendChild(s);
+    });
+  }
+
+  async function callApi(text) {
+    try {
+      const r = await fetch(buildUrl(text), { headers: { Accept: 'application/json' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch (err) {
+      if (err instanceof TypeError) return jsonp(text); // likely CORS / network
+      throw err;
+    }
+  }
+
+  async function check() {
+    const text = input.value;
+    if (!text.trim()) { input.focus(); return; }
+    if (!store.get('apiKey', '')) { $('setupCard').classList.remove('hidden'); $('setupCard').scrollIntoView({ behavior: 'smooth' }); return; }
+    $('setupCard').classList.add('hidden');
+    $('resultCard').classList.remove('hidden');
+    $('issuesCard').classList.add('hidden');
+    $('result').textContent = '';
+    $('status').className = 'muted';
+    $('status').textContent = t('checking');
+    $('checkBtn').disabled = true;
+    try {
+      const data = await callApi(text);
+      checkedText = text;
+      lastIssues = normalise(data, text);
+      render();
+    } catch (err) {
+      lastIssues = null;
+      $('status').className = 'err';
+      $('status').textContent = t('failed') + err.message + '. ' + t('tryOnline');
+    } finally {
+      $('checkBtn').disabled = false;
+    }
+  }
+
+  // ---------- rendering ----------
+  function render() {
+    const res = $('result'), list = $('issues');
+    res.textContent = ''; list.textContent = '';
+    const issues = lastIssues;
+    $('status').className = issues.length ? 'muted' : 'ok';
+    $('status').textContent = issues.length ? t('found')(issues.length) : t('noErrors');
+    let pos = 0;
+    issues.forEach((e, i) => {
+      res.append(checkedText.slice(pos, e.start));
+      const m = document.createElement('mark');
+      m.className = e.spell ? 'spell' : 'gram';
+      m.textContent = e.word; m.id = 'm' + i;
+      m.onclick = () => { const el = $('i' + i); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); flash(i); };
+      res.append(m);
+      pos = e.start + e.length;
+
+      const div = document.createElement('div');
+      div.className = 'issue'; div.id = 'i' + i;
+      const w = document.createElement('span'); w.className = 'word'; w.textContent = e.word;
+      const tag = document.createElement('span'); tag.className = 'tag ' + (e.spell ? 'spell' : 'gram'); tag.textContent = t(e.spell ? 'spell' : 'gram');
+      div.append(w, tag);
+      if (e.message) { const p = document.createElement('div'); p.className = 'muted'; p.textContent = e.message; div.append(p); }
+      const sg = document.createElement('div'); sg.className = 'sugg';
+      e.suggestions.slice(0, 6).forEach(s => {
+        const b = document.createElement('button'); b.textContent = s; b.onclick = () => accept(i, s); sg.append(b);
+      });
+      if (!e.suggestions.length) { const s = document.createElement('span'); s.className = 'muted'; s.textContent = t('noSugg'); sg.append(s); }
+      const ig = document.createElement('button'); ig.textContent = t('ignore'); ig.style.fontWeight = '400'; ig.onclick = () => accept(i, null);
+      sg.append(ig);
+      div.append(sg);
+      list.append(div);
+    });
+    res.append(checkedText.slice(pos));
+    $('issuesCard').classList.toggle('hidden', !issues.length);
+  }
+
+  function flash(i) {
+    const m = $('m' + i); if (!m) return;
+    m.classList.add('active'); setTimeout(() => m.classList.remove('active'), 1200);
+  }
+
+  function accept(i, replacement) {
+    const e = lastIssues[i];
+    if (replacement !== null) {
+      const delta = replacement.length - e.length;
+      checkedText = checkedText.slice(0, e.start) + replacement + checkedText.slice(e.start + e.length);
+      lastIssues.forEach(o => { if (o.start > e.start) o.start += delta; });
+      input.value = checkedText;
+      store.set('draft', checkedText);
+    }
+    lastIssues.splice(i, 1);
+    updateCount();
+    render();
+  }
+
+  // ---------- helpers ----------
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }
+  }
+
+  // ---------- events ----------
+  input.addEventListener('input', () => { updateCount(); store.set('draft', input.value); });
+  $('checkBtn').onclick = check;
+  $('clearBtn').onclick = () => { input.value = ''; store.set('draft', ''); updateCount(); lastIssues = null; ['resultCard', 'issuesCard'].forEach(id => $(id).classList.add('hidden')); input.focus(); };
+  $('pasteBtn').onclick = async () => { try { input.value = await navigator.clipboard.readText(); updateCount(); store.set('draft', input.value); } catch { input.focus(); } };
+  $('copyBtn').onclick = async () => { if (await copy(checkedText || input.value)) { const b = $('copyBtn'); b.textContent = t('copied'); setTimeout(() => b.textContent = t('copy'), 1500); } };
+  $('ondeBtn').onclick = async () => {
+    if (input.value.trim()) { await copy(input.value); alert(t('copiedOpen')); }
+    window.open(ONLINE_URL, '_blank', 'noopener');
+  };
+  $('langBtn').onclick = () => { lang = lang === 'cy' ? 'en' : 'cy'; store.set('lang', lang); applyLang(); };
+  const openSettings = () => { $('apiKey').value = store.get('apiKey', ''); $('endpoint').value = store.get('endpoint', DEFAULT_ENDPOINT); $('settings').showModal(); };
+  $('settingsBtn').onclick = openSettings;
+  $('setupBtn').onclick = openSettings;
+  $('settings').addEventListener('close', () => {
+    if ($('settings').returnValue !== 'save') return;
+    store.set('apiKey', $('apiKey').value.trim());
+    store.set('endpoint', $('endpoint').value.trim() || DEFAULT_ENDPOINT);
+    if (store.get('apiKey', '')) $('setupCard').classList.add('hidden');
+  });
+
+  // ---------- init ----------
+  const params = new URLSearchParams(location.search);
+  const shared = [params.get('title'), params.get('text')].filter(Boolean).join('\n').trim();
+  input.value = shared || store.get('draft', '');
+  if (shared) history.replaceState(null, '', location.pathname);
+  applyLang();
+  if (shared && store.get('apiKey', '')) check();
+
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+})();
+</script>
+</body>
+</html>
