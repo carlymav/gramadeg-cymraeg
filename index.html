@@ -113,6 +113,10 @@
     <div class="row end" style="margin-top:10px">
       <button id="copyBtn" data-i18n="copy">Copïo'r testun</button>
     </div>
+    <details id="rawBox" class="hidden" style="margin-top:10px">
+      <summary class="muted" data-i18n="raw">Dangos ymateb Cysill</summary>
+      <pre id="raw" style="white-space:pre-wrap;word-break:break-word;font-size:13px;max-height:50vh;overflow:auto"></pre>
+    </details>
   </div>
 
   <div class="card hidden" id="issuesCard"><div id="issues"></div></div>
@@ -170,7 +174,7 @@
       endpointHelp: 'Gadewch fel y mae oni bai bod Uned Technolegau Iaith Bangor yn rhoi cyfeiriad gwahanol i chi.',
       keyHelp: 'Mae angen allwedd API am ddim gan Uned Technolegau Iaith Prifysgol Bangor (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). Caiff ei chadw ar y ddyfais hon yn unig.',
       setupMsg: 'I wirio yn yr ap ei hun, ychwanegwch allwedd API Cysill. Neu tapiwch <b>Cysill Ar-lein</b> i gopïo’ch testun a’i agor ar wefan Bangor.',
-      failed: 'Methodd y gwiriad: ', tryOnline: 'Rhowch gynnig ar Cysill Ar-lein yn lle hynny.'
+      raw: 'Dangos ymateb Cysill (ar gyfer datrys problemau)', failed: 'Methodd y gwiriad: ', tryOnline: 'Rhowch gynnig ar Cysill Ar-lein yn lle hynny.'
     },
     en: {
       paste: 'Paste', clear: 'Clear', copy: 'Copy text', check: 'Check', openOnline: 'Cysill Online ↗',
@@ -183,7 +187,7 @@
       endpointHelp: 'Leave as is unless Bangor’s Language Technologies Unit gives you a different address.',
       keyHelp: 'You need a free API key from Bangor University’s Language Technologies Unit (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). It is stored on this device only.',
       setupMsg: 'To check inside the app, add a Cysill API key. Or tap <b>Cysill Online</b> to copy your text and open it on Bangor’s website.',
-      failed: 'Check failed: ', tryOnline: 'Try Cysill Online instead.'
+      raw: 'Show Cysill’s raw response (for troubleshooting)', failed: 'Check failed: ', tryOnline: 'Try Cysill Online instead.'
     }
   };
   let lang = store.get('lang', 'cy');
@@ -281,11 +285,14 @@
     $('resultCard').classList.remove('hidden');
     $('issuesCard').classList.add('hidden');
     $('result').textContent = '';
+    $('rawBox').classList.add('hidden');
     $('status').className = 'muted';
     $('status').textContent = t('checking');
     $('checkBtn').disabled = true;
     try {
       const data = await callApi(text);
+      $('raw').textContent = JSON.stringify(data, null, 2);
+      $('rawBox').classList.remove('hidden');
       checkedText = text;
       lastIssues = normalise(data, text);
       render();
