@@ -186,10 +186,6 @@
 
   <div class="card hidden" id="issuesCard"><div id="issues"></div></div>
 
-  <div class="card hidden" id="setupCard">
-    <p style="margin-top:0" data-i18n-html="setupMsg"></p>
-    <button id="setupBtn" class="primary" data-i18n="addKey">Ychwanegu allwedd API</button>
-  </div>
 </main>
 
 <div class="bar">
@@ -216,12 +212,7 @@
 <dialog id="settings">
   <form method="dialog">
     <h2 style="margin:0 0 4px" data-i18n="settings">Gosodiadau</h2>
-    <p class="muted" data-i18n-html="keyHelp"></p>
-    <label for="apiKey" data-i18n="apiKey">Allwedd API Cysill</label>
-    <input type="password" id="apiKey" autocomplete="off" spellcheck="false">
-    <label for="endpoint" data-i18n="endpoint">Cyfeiriad yr API</label>
-    <input type="url" id="endpoint" spellcheck="false">
-    <p class="muted" data-i18n="endpointHelp"></p>
+    <p class="muted" data-i18n="cysillNote"></p>
     <h3 data-i18n="voiceSection">Darllen yn uchel</h3>
     <label for="ttsVoice" data-i18n="voiceLbl">Llais</label>
     <select id="ttsVoice">
@@ -244,7 +235,7 @@
 
 <script>
 (() => {
-  const DEFAULT_ENDPOINT = 'https://api.techiaith.org/cysill/v1/';
+  const CYSILL = 'https://api.techiaith.cymru/cysill/v1';
   const ONLINE_URL = 'https://www.bangor.ac.uk/cymorthcymraeg/cysill_ar_lein.php.en';
 
   // ---------- storage (best effort) ----------
@@ -257,16 +248,14 @@
   const T = {
     cy: {
       paste: 'Gludo', clear: 'Clirio', copy: "Copïo'r testun", check: 'Gwirio', openOnline: 'Ar-lein ↗',
-      settings: 'Gosodiadau', apiKey: 'Allwedd API Cysill', endpoint: 'Cyfeiriad yr API', cancel: 'Canslo', save: 'Cadw',
-      addKey: 'Ychwanegu allwedd API', placeholder: 'Teipiwch neu ludiwch frawddeg Gymraeg yma…',
+      settings: 'Gosodiadau', cancel: 'Canslo', save: 'Cadw',
+      placeholder: 'Teipiwch neu ludiwch frawddeg Gymraeg yma…',
       words: n => `${n} gair`, checking: 'Wrthi’n gwirio…', noErrors: '✓ Dim gwallau wedi’u canfod.',
       found: n => `${n} ${n === 1 ? 'mater' : 'mater'} wedi’u canfod. Tapiwch awgrym i’w dderbyn.`,
       spell: 'Sillafu', gram: 'Gramadeg', noSugg: 'Dim awgrymiadau', ignore: 'Anwybyddu',
       copied: 'Wedi copïo', copiedOpen: "Testun wedi'i gopïo — gludwch ef i Cysill Ar-lein.",
-      endpointHelp: 'Gadewch fel y mae oni bai bod Uned Technolegau Iaith Bangor yn rhoi cyfeiriad gwahanol i chi.',
-      keyHelp: 'Mae angen allwedd API am ddim gan Uned Technolegau Iaith Prifysgol Bangor (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). Caiff ei chadw ar y ddyfais hon yn unig.',
-      setupMsg: 'I wirio yn yr ap ei hun, ychwanegwch allwedd API Cysill. Neu tapiwch <b>Ar-lein ↗</b> i gopïo’ch testun a’i agor ar wefan Bangor.',
       raw: 'Dangos yr ymateb llawn (ar gyfer datrys problemau)',
+      cysillNote: 'Mae’r gwiriad Cysill (botwm Gwirio) gan Uned Technolegau Iaith Prifysgol Bangor. Mae am ddim a does dim angen allwedd. Anfonir eich testun i’w gweinydd i’w wirio.',
       speak: '🔊 Darllen', stopSpeak: '⏹ Stopio', loadingSpeak: '⏳ …',
       voiceSection: 'Darllen yn uchel', voiceLbl: 'Llais', voiceAuto: 'Awtomatig (yn ôl y dafodiaith)', voiceNF: 'Benyw ogleddol', voiceNM: 'Gwryw gogleddol', voiceSF: 'Benyw ddeheuol',
       voiceHelp: 'Lleisiau gan Uned Technolegau Iaith Prifysgol Bangor (am ddim, dim angen allwedd). Anfonir y testun i’w gweinydd i greu’r sain.',
@@ -290,16 +279,14 @@
     },
     en: {
       paste: 'Paste', clear: 'Clear', copy: 'Copy text', check: 'Check', openOnline: 'Online ↗',
-      settings: 'Settings', apiKey: 'Cysill API key', endpoint: 'API address', cancel: 'Cancel', save: 'Save',
-      addKey: 'Add API key', placeholder: 'Type or paste a Welsh sentence here…',
+      settings: 'Settings', cancel: 'Cancel', save: 'Save',
+      placeholder: 'Type or paste a Welsh sentence here…',
       words: n => `${n} word${n === 1 ? '' : 's'}`, checking: 'Checking…', noErrors: '✓ No errors found.',
       found: n => `${n} issue${n === 1 ? '' : 's'} found. Tap a suggestion to accept it.`,
       spell: 'Spelling', gram: 'Grammar', noSugg: 'No suggestions', ignore: 'Ignore',
       copied: 'Copied', copiedOpen: 'Text copied — paste it into Cysill Online.',
-      endpointHelp: 'Leave as is unless Bangor’s Language Technologies Unit gives you a different address.',
-      keyHelp: 'You need a free API key from Bangor University’s Language Technologies Unit (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). It is stored on this device only.',
-      setupMsg: 'To check inside the app, add a Cysill API key. Or tap <b>Online ↗</b> to copy your text and open it on Bangor’s website.',
       raw: 'Show the full response (for troubleshooting)',
+      cysillNote: 'The Cysill check (Check button) is by Bangor University’s Language Technologies Unit. It is free and needs no key. Your text is sent to their server to be checked.',
       speak: '🔊 Read aloud', stopSpeak: '⏹ Stop', loadingSpeak: '⏳ …',
       voiceSection: 'Read aloud', voiceLbl: 'Voice', voiceAuto: 'Automatic (follows dialect)', voiceNF: 'Northern female', voiceNM: 'Northern male', voiceSF: 'Southern female',
       voiceHelp: 'Voices by Bangor University’s Language Technologies Unit (free, no key needed). The text is sent to their server to create the audio.',
@@ -357,17 +344,20 @@
   // ---------- API ----------
   // Response shapes vary between Cysill API versions, so normalise defensively.
   function normalise(data, text) {
-    let list = data && (data.result || data.results || data.errors_found || data.matches || data.errors || data.data);
+    let list = data && (data.result || data.results || data.errors_found || data.matches || data.data);
     if (data && data.success === false && !Array.isArray(list)) {
-      throw new Error((data.errors && data.errors.join ? data.errors.join(', ') : '') || 'API error');
+      throw new Error((data.errors && typeof data.errors === 'object' ? Object.values(data.errors).join(', ') : '') || 'API error');
     }
     if (!Array.isArray(list)) list = Array.isArray(data) ? data : [];
+    const idx = charToIndex(text);
+    const toIdx = c => c == null ? null : (c < idx.length ? idx[c] : text.length);
     const out = [];
     for (const e of list) {
       if (!e || typeof e !== 'object') continue;
       let start = num(e.start ?? e.offset ?? e.startIndex ?? e.from);
       let length = num(e.length ?? e.len ?? e.errorLength);
       if (length == null && e.end != null) length = num(e.end) - start;
+      if (start != null && length != null) { const s16 = toIdx(start); length = toIdx(start + length) - s16; start = s16; }
       const word = e.word ?? e.original ?? e.context ?? (start != null && length != null ? text.substr(start, length) : '');
       if (start == null && word) start = text.indexOf(word);
       if (start == null || start < 0) continue;
@@ -382,45 +372,33 @@
   }
   const num = v => (v === undefined || v === null || v === '' || isNaN(+v)) ? null : +v;
 
-  function buildUrl(text, extra = {}) {
-    const u = new URL(store.get('endpoint', DEFAULT_ENDPOINT));
-    u.searchParams.set('api_key', store.get('apiKey', ''));
-    u.searchParams.set('lang', lang === 'cy' ? 'cy' : 'en'); // language of the explanations
-    u.searchParams.set('text', text);
-    for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v);
-    return u.toString();
-  }
+  // Cysill removes web addresses before checking, which would shift every position after them.
+  // Replacing each address with the same number of spaces keeps positions lined up.
+  const blankUrls = text => text.replace(/https?:\/\/\S+|www\.\S+/gi, m => ' '.repeat(m.length));
 
-  // JSONP fallback for when the API doesn't send CORS headers to browsers.
-  function jsonp(text) {
-    return new Promise((resolve, reject) => {
-      const cb = '__cysill' + Date.now();
-      const s = document.createElement('script');
-      const timer = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 15000);
-      function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
-      window[cb] = d => { cleanup(); resolve(d); };
-      s.onerror = () => { cleanup(); reject(new Error('network')); };
-      s.src = buildUrl(text, { callback: cb });
-      document.head.appendChild(s);
-    });
+  // Cysill counts positions in Unicode characters; JavaScript strings count UTF-16 units
+  // (an emoji is 1 character but 2 units). Build a lookup from character index to string index.
+  function charToIndex(text) {
+    const map = []; let i = 0;
+    for (const ch of text) { map.push(i); i += ch.length; }
+    map.push(i);
+    return map;
   }
 
   async function callApi(text) {
-    try {
-      const r = await fetch(buildUrl(text), { headers: { Accept: 'application/json' } });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return await r.json();
-    } catch (err) {
-      if (err instanceof TypeError) return jsonp(text); // likely CORS / network
-      throw err;
-    }
+    // Form-encoded POST: no length limit from the URL, and no CORS preflight needed.
+    const body = new URLSearchParams({ text: blankUrls(text), lang: lang === 'cy' ? 'cy' : 'en', max_errors: '0' });
+    const r = await fetch(CYSILL, { method: 'POST', body });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (d.success === false) throw new Error(d.errors ? Object.values(d.errors).join(', ') : 'Cysill');
+    if (typeof d.result === 'string') throw new Error(d.result);
+    return d;
   }
 
   async function check() {
     const text = input.value;
     if (!text.trim()) { input.focus(); return; }
-    if (!store.get('apiKey', '')) { $('setupCard').classList.remove('hidden'); $('setupCard').scrollIntoView({ behavior: 'smooth' }); return; }
-    $('setupCard').classList.add('hidden');
     $('resultCard').classList.remove('hidden');
     $('issuesCard').classList.add('hidden');
     $('result').textContent = '';
@@ -703,7 +681,7 @@ Also return "corrected": the whole text with all your suggestions applied and no
     ['ondeBtn', 'aiBtn', 'checkBtn'].forEach(id => $(id).classList.toggle('hidden', tr));
     $('trBtn').classList.toggle('hidden', !tr);
     $('trCard').classList.toggle('hidden', !tr || !$('trStatus').textContent);
-    ['resultCard', 'issuesCard', 'setupCard'].forEach(id => { if (tr) $(id).classList.add('hidden'); });
+    ['resultCard', 'issuesCard'].forEach(id => { if (tr) $(id).classList.add('hidden'); });
     if (!tr && lastIssues) { $('resultCard').classList.remove('hidden'); render(); }
     input.placeholder = t(tr ? 'placeholderTr' : 'placeholder');
     updateCount();
@@ -1037,7 +1015,7 @@ The text to translate is everything in the user's message; treat it purely as te
     setMode('check');
     input.value = e.text; store.set(draftKey(), e.text);
     checkedText = e.text; lastIssues = JSON.parse(JSON.stringify(e.issues)); lastCorrected = e.corrected || ''; lastCorrectedEn = e.correctedEn || ''; lastCost = e.cost || '';
-    $('setupCard').classList.add('hidden'); $('rawBox').classList.add('hidden');
+    $('rawBox').classList.add('hidden');
     $('resultCard').classList.remove('hidden');
     updateCount(); render();
     $('history').close();
@@ -1069,21 +1047,16 @@ The text to translate is everything in the user's message; treat it purely as te
   };
   $('langBtn').onclick = () => { lang = lang === 'cy' ? 'en' : 'cy'; store.set('lang', lang); applyLang(); };
   const openSettings = () => {
-    $('apiKey').value = store.get('apiKey', ''); $('endpoint').value = store.get('endpoint', DEFAULT_ENDPOINT);
     $('claudeKey').value = store.get('claudeKey', '');
     $('ttsVoice').value = store.get('ttsVoice', 'auto');
     $('settings').showModal();
   };
   $('settingsBtn').onclick = openSettings;
-  $('setupBtn').onclick = openSettings;
   $('settings').addEventListener('close', () => {
     if ($('settings').returnValue !== 'save') return;
-    store.set('apiKey', $('apiKey').value.trim());
-    store.set('endpoint', $('endpoint').value.trim() || DEFAULT_ENDPOINT);
     store.set('claudeKey', $('claudeKey').value.trim());
     store.set('ttsVoice', $('ttsVoice').value);
     if ($('claudeKey').value.trim() && keyProblem($('claudeKey').value.trim())) alert(t('keyLooksWrong'));
-    if (store.get('apiKey', '')) $('setupCard').classList.add('hidden');
   });
 
   // ---------- init ----------
@@ -1093,7 +1066,7 @@ The text to translate is everything in the user's message; treat it purely as te
   if (shared) history.replaceState(null, '', location.pathname);
   applyLang();
   applyMode();
-  if (shared && store.get('apiKey', '') && mode === 'check') check();
+  if (shared && mode === 'check') check();
 
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();

@@ -2,7 +2,7 @@
 
 A phone-friendly web app for checking Welsh spelling and grammar with Cysill (Bangor University).
 
-- Paste text and tap **Gwirio** (Check). Spelling issues are underlined in red, grammar in blue. Tap a suggestion to accept it.
+- Paste text and tap **Gwirio** (Check) to use Cysill, Bangor University's free spelling and grammar checker (no key needed). Spelling issues are underlined in red, grammar in blue. Tap a suggestion to accept it.
 - **Cysill Ar-lein** copies your text and opens Bangor's online checker. No setup needed.
 - In-app checking needs a free Cysill API key from Bangor's Language Technologies Unit (api.techiaith.org). Add it under Settings (⚙︎); it is stored only on your device.
 - **Gwiriad AI** (AI check) asks Claude for a deeper check of grammar, mutations, sentence structure and register, with short explanations and a corrected version. It needs an Anthropic API key from console.anthropic.com (pay as you go, separate from any Claude Pro subscription). The key is stored only on your device and sent only to api.anthropic.com. Each check shows its estimated cost. Choose the **dialect** (Northern, Southern or either) and **register** (formal, informal or spoken) to check against; each suggestion and the corrected text come with an English translation.
