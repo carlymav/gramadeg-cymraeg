@@ -79,6 +79,12 @@
   .corrected { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--bg); font-size: 17px; line-height: 1.6; white-space: pre-wrap; }
   select { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
   h3 { font-size: 15px; margin: 18px 0 0; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .models { display: flex; gap: 6px; margin-top: 8px; }
+  .models button { flex: 1; flex-direction: column; gap: 0; padding: 6px 4px; min-height: 52px; line-height: 1.25; justify-content: center; }
+  .models button .nm { font-weight: 600; font-size: 15px; }
+  .models button .cs { font-size: 13px; color: var(--muted); }
+  .models button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .models button[aria-pressed="true"] .nm { color: var(--accent); }
   .ok { color: var(--ok); font-weight: 600; }
   .err { color: var(--spell); }
   dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); width: min(560px, calc(100% - 32px)); padding: 18px; }
@@ -110,6 +116,11 @@
         <button id="clearBtn" data-i18n="clear">Clirio</button>
       </div>
     </div>
+  </div>
+
+  <div class="card" id="modelCard" style="padding:10px 14px">
+    <div class="muted" data-i18n="modelPick">Model ar gyfer y Gwiriad AI (cost amcangyfrifedig ar gyfer y testun hwn):</div>
+    <div class="models" id="models" role="group"></div>
   </div>
 
   <div class="card hidden" id="resultCard">
@@ -157,12 +168,6 @@
     <p class="muted" data-i18n-html="aiKeyHelp"></p>
     <label for="claudeKey" data-i18n="claudeKey">Allwedd API Anthropic</label>
     <input type="password" id="claudeKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-    <label for="claudeModel" data-i18n="model">Model</label>
-    <select id="claudeModel">
-      <option value="claude-opus-5-5">Claude Opus 5.5 — gorau / best (≈2¢)</option>
-      <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (≈1¢)</option>
-      <option value="claude-haiku-5-5">Claude Haiku 5.5 — rhataf / cheapest (&lt;0.1¢)</option>
-    </select>
     <div class="row end" style="margin-top:16px">
       <button value="cancel" data-i18n="cancel">Canslo</button>
       <button value="save" class="primary" id="saveSettings" data-i18n="save">Cadw</button>
@@ -195,7 +200,7 @@
       keyHelp: 'Mae angen allwedd API am ddim gan Uned Technolegau Iaith Prifysgol Bangor (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). Caiff ei chadw ar y ddyfais hon yn unig.',
       setupMsg: 'I wirio yn yr ap ei hun, ychwanegwch allwedd API Cysill. Neu tapiwch <b>Ar-lein ↗</b> i gopïo’ch testun a’i agor ar wefan Bangor.',
       raw: 'Dangos yr ymateb llawn (ar gyfer datrys problemau)',
-      aiCheck: 'Gwiriad AI', aiSection: 'Gwiriad AI (Claude)', claudeKey: 'Allwedd API Anthropic', model: 'Model',
+      modelPick: 'Model ar gyfer y Gwiriad AI (cost amcangyfrifedig ar gyfer y testun hwn):', best: 'gorau', cheapest: 'rhataf', aiCheck: 'Gwiriad AI', aiSection: 'Gwiriad AI (Claude)', claudeKey: 'Allwedd API Anthropic', model: 'Model',
       aiKeyHelp: 'Gwiriad dyfnach o ramadeg, treigladau a chywair gan Claude. Mae angen allwedd o <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> (talu wrth fynd — nid yw tanysgrifiad Claude Pro yn ei gynnwys). Caiff ei chadw ar y ddyfais hon yn unig.',
       aiSetupMsg: 'Mae angen allwedd API Anthropic ar gyfer y Gwiriad AI. Ychwanegwch hi yn y Gosodiadau (⚙︎).',
       aiChecking: 'Mae Claude wrthi’n darllen…', useCorrected: "Defnyddio'r fersiwn hwn", correctedLabel: 'Fersiwn wedi’i gywiro:',
@@ -215,7 +220,7 @@
       keyHelp: 'You need a free API key from Bangor University’s Language Technologies Unit (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). It is stored on this device only.',
       setupMsg: 'To check inside the app, add a Cysill API key. Or tap <b>Online ↗</b> to copy your text and open it on Bangor’s website.',
       raw: 'Show the full response (for troubleshooting)',
-      aiCheck: 'AI check', aiSection: 'AI check (Claude)', claudeKey: 'Anthropic API key', model: 'Model',
+      modelPick: 'Model for the AI check (estimated cost for this text):', best: 'best', cheapest: 'cheapest', aiCheck: 'AI check', aiSection: 'AI check (Claude)', claudeKey: 'Anthropic API key', model: 'Model',
       aiKeyHelp: 'A deeper check of grammar, mutations and register by Claude. Needs a key from <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> (pay as you go — a Claude Pro subscription doesn’t include it). Stored on this device only.',
       aiSetupMsg: 'The AI check needs an Anthropic API key. Add it in Settings (⚙︎).',
       aiChecking: 'Claude is reading…', useCorrected: 'Use this version', correctedLabel: 'Corrected version:',
@@ -249,6 +254,7 @@
   function updateCount() {
     const n = (input.value.trim().match(/\S+/g) || []).length;
     $('count').textContent = t('words')(n);
+    if ($('models')) renderModels();
   }
 
   // ---------- API ----------
@@ -419,7 +425,55 @@ Also return "corrected": the whole text with all your suggestions applied and no
     const [pin, pout] = PRICES[model] || PRICES['claude-opus-5-5'];
     const input = (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) * 1.25 + (usage.cache_read_input_tokens || 0) * 0.1;
     const usd = (input * pin + (usage.output_tokens || 0) * pout) / 1e6;
-    return usd < 0.01 ? (usd * 100).toFixed(2) + '¢' : '$' + usd.toFixed(3);
+    const name = (MODELS.find(m => m.id === model) || {}).name || model;
+    return fmtUsd(usd) + ' (' + name + ')';
+  }
+
+  // ---------- model picker with cost estimate ----------
+  const MODELS = [
+    { id: 'claude-opus-5-5', name: 'Opus 5.5', note: 'best' },
+    { id: 'claude-sonnet-5-5', name: 'Sonnet 5.5' },
+    { id: 'claude-haiku-5-5', name: 'Haiku 5.5', note: 'cheapest' }
+  ];
+  // Rough token model: fixed prompt overhead + text, output = thinking + JSON issues + corrected copy.
+  // Each model's output estimate is scaled by a factor learned from real checks (stored per device).
+  const loadCal = () => { try { return JSON.parse(store.get('costCal', '{}')) || {}; } catch { return {}; } };
+  function estimateTokens(text, model) {
+    const textTok = Math.ceil(text.length / 3);
+    const input = 900 + textTok;
+    const output = (650 + Math.ceil(textTok * 1.6)) * (loadCal()[model] || 1);
+    return { input, output };
+  }
+  function fmtUsd(usd) {
+    const c = usd * 100;
+    return c < 0.01 ? '<0.01¢' : c < 0.1 ? c.toFixed(2) + '¢' : c < 100 ? c.toFixed(1) + '¢' : '$' + usd.toFixed(2);
+  }
+  function estimateCost(text, model) {
+    const { input, output } = estimateTokens(text || ' ', model);
+    const [pin, pout] = PRICES[model];
+    return fmtUsd((input * pin + output * pout) / 1e6);
+  }
+  function learnCost(model, text, usage) {
+    if (!usage || !usage.output_tokens) return;
+    const cal = loadCal();
+    const base = estimateTokens(text, model).output / (cal[model] || 1);
+    const ratio = Math.min(6, Math.max(0.2, usage.output_tokens / base));
+    cal[model] = cal[model] ? cal[model] * 0.7 + ratio * 0.3 : ratio;
+    store.set('costCal', JSON.stringify(cal));
+  }
+  function renderModels() {
+    const box = $('models'); box.textContent = '';
+    const current = store.get('claudeModel', 'claude-opus-5-5');
+    for (const m of MODELS) {
+      const b = document.createElement('button');
+      b.setAttribute('aria-pressed', String(m.id === current));
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = m.name;
+      const cs = document.createElement('span'); cs.className = 'cs';
+      cs.textContent = '≈' + estimateCost(input.value, m.id) + (m.note ? ' · ' + t(m.note) : '');
+      b.append(nm, cs);
+      b.onclick = () => { store.set('claudeModel', m.id); renderModels(); };
+      box.append(b);
+    }
   }
 
   async function aiCheck() {
@@ -459,6 +513,8 @@ Also return "corrected": the whole text with all your suggestions applied and no
       checkedText = text;
       lastCorrected = data.corrected || '';
       lastCost = fmtCost(model, msg.usage || {});
+      learnCost(model, text, msg.usage);
+      renderModels();
       lastIssues = locate(Array.isArray(data.issues) ? data.issues : [], text);
       render();
     } catch (err) {
@@ -566,7 +622,7 @@ Also return "corrected": the whole text with all your suggestions applied and no
   $('langBtn').onclick = () => { lang = lang === 'cy' ? 'en' : 'cy'; store.set('lang', lang); applyLang(); };
   const openSettings = () => {
     $('apiKey').value = store.get('apiKey', ''); $('endpoint').value = store.get('endpoint', DEFAULT_ENDPOINT);
-    $('claudeKey').value = store.get('claudeKey', ''); $('claudeModel').value = store.get('claudeModel', 'claude-opus-5-5');
+    $('claudeKey').value = store.get('claudeKey', '');
     $('settings').showModal();
   };
   $('settingsBtn').onclick = openSettings;
@@ -577,7 +633,6 @@ Also return "corrected": the whole text with all your suggestions applied and no
     store.set('endpoint', $('endpoint').value.trim() || DEFAULT_ENDPOINT);
     store.set('claudeKey', $('claudeKey').value.trim());
     if ($('claudeKey').value.trim() && keyProblem($('claudeKey').value.trim())) alert(t('keyLooksWrong'));
-    store.set('claudeModel', $('claudeModel').value);
     if (store.get('apiKey', '')) $('setupCard').classList.add('hidden');
   });
 
