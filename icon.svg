@@ -37,8 +37,8 @@
   <!-- cheek pushed up by the smile -->
   <ellipse cx="338" cy="238" rx="22" ry="13" fill="#ff8fa0" opacity=".85"/>
   <!-- eyebrows -->
-  <path class="o" d="M296 118 C312 110 336 110 352 118" fill="none" stroke-width="8"/>
-  <path class="o" d="M212 112 C222 104 238 102 250 108" fill="none" stroke-width="8"/>
+  <path class="o" d="M294 104 C312 94 338 94 356 104" fill="none" stroke-width="8"/>
+  <path class="o" d="M200 104 C212 94 232 92 248 98" fill="none" stroke-width="8"/>
   <!-- open far eye -->
   <ellipse class="o" cx="234" cy="166" rx="22" ry="29" fill="#ffffff" stroke-width="7"/>
   <circle cx="230" cy="171" r="13" fill="#1b1b1b"/>
@@ -46,11 +46,11 @@
   <!-- winking near eye -->
   <path class="o" d="M298 176 C310 160 336 158 350 172" fill="none" stroke-width="9"/>
   <!-- round glasses -->
-  <circle class="g" cx="324" cy="172" r="40" fill="#cfefff" fill-opacity=".28" stroke-width="9"/>
-  <ellipse class="g" cx="232" cy="168" rx="30" ry="38" fill="#cfefff" fill-opacity=".28" stroke-width="9"/>
-  <path class="g" d="M262 160 C270 152 278 152 284 160" fill="none" stroke-width="8"/>
-  <path class="g" d="M364 168 L398 160" fill="none" stroke-width="8"/>
-  <path d="M302 150 C310 142 322 140 330 142 M216 144 C222 138 230 136 236 138" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/>
+  <circle class="g" cx="324" cy="174" r="54" fill="#cfefff" fill-opacity=".3" stroke-width="13"/>
+  <ellipse class="g" cx="228" cy="170" rx="40" ry="50" fill="#cfefff" fill-opacity=".3" stroke-width="13"/>
+  <path class="g" d="M264 158 C268 152 272 152 274 158" fill="none" stroke-width="11"/>
+  <path class="g" d="M377 166 L404 158" fill="none" stroke-width="11"/>
+  <path d="M290 146 C300 134 316 130 328 132 M206 140 C212 132 222 128 232 128" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/>
   <!-- near (left) arm with hand on hip -->
   <path class="o" d="M332 368 C372 376 410 400 418 440 C424 470 404 492 378 490 L370 462 C386 458 392 446 386 432 C378 412 356 406 330 404 Z" fill="#d81e34"/>
   <path class="o" d="M378 490 C362 492 350 484 350 472 C350 458 364 452 376 456 C386 460 390 478 378 490 Z" fill="#e3263c"/>
