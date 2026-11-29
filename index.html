@@ -222,6 +222,15 @@
     <label for="endpoint" data-i18n="endpoint">Cyfeiriad yr API</label>
     <input type="url" id="endpoint" spellcheck="false">
     <p class="muted" data-i18n="endpointHelp"></p>
+    <h3 data-i18n="voiceSection">Darllen yn uchel</h3>
+    <label for="ttsVoice" data-i18n="voiceLbl">Llais</label>
+    <select id="ttsVoice">
+      <option value="auto" data-i18n="voiceAuto">Awtomatig (yn ôl y dafodiaith)</option>
+      <option value="benyw-gogledd-pro" data-i18n="voiceNF">Benyw ogleddol</option>
+      <option value="gwryw-gogledd-pro" data-i18n="voiceNM">Gwryw gogleddol</option>
+      <option value="benyw-deheuol-pro" data-i18n="voiceSF">Benyw ddeheuol</option>
+    </select>
+    <p class="muted" data-i18n="voiceHelp"></p>
     <h3 data-i18n="aiSection">Gwiriad AI (Claude)</h3>
     <p class="muted" data-i18n-html="aiKeyHelp"></p>
     <label for="claudeKey" data-i18n="claudeKey">Allwedd API Anthropic</label>
@@ -258,8 +267,10 @@
       keyHelp: 'Mae angen allwedd API am ddim gan Uned Technolegau Iaith Prifysgol Bangor (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). Caiff ei chadw ar y ddyfais hon yn unig.',
       setupMsg: 'I wirio yn yr ap ei hun, ychwanegwch allwedd API Cysill. Neu tapiwch <b>Ar-lein ↗</b> i gopïo’ch testun a’i agor ar wefan Bangor.',
       raw: 'Dangos yr ymateb llawn (ar gyfer datrys problemau)',
-      speak: '🔊 Darllen', stopSpeak: '⏹ Stopio',
-      noWelshVoice: 'Does dim llais Cymraeg ar y ddyfais hon. Ar Android, gosodwch lais Cymraeg yn Gosodiadau → Hygyrchedd → Allbwn testun-i-leferydd (os yw ar gael i’ch peiriant lleferydd). Ar iPhone, edrychwch yn Gosodiadau → Hygyrchedd → Cynnwys Llafar → Lleisiau. Os nad oes llais Cymraeg yno, ni all y ffôn ddarllen Cymraeg yn uchel eto.',
+      speak: '🔊 Darllen', stopSpeak: '⏹ Stopio', loadingSpeak: '⏳ …',
+      voiceSection: 'Darllen yn uchel', voiceLbl: 'Llais', voiceAuto: 'Awtomatig (yn ôl y dafodiaith)', voiceNF: 'Benyw ogleddol', voiceNM: 'Gwryw gogleddol', voiceSF: 'Benyw ddeheuol',
+      voiceHelp: 'Lleisiau gan Uned Technolegau Iaith Prifysgol Bangor (am ddim, dim angen allwedd). Anfonir y testun i’w gweinydd i greu’r sain.',
+      ttsFailed: 'Methu cysylltu â gwasanaeth lleferydd Bangor, a does dim llais Cymraeg ar y ddyfais hon chwaith. Rhowch gynnig arall arni yn nes ymlaen.',
       aiOptions: 'Dewisiadau AI', tabCheck: 'Gwirio', tabTr: 'Cyfieithu', translate: 'Cyfieithu',
       srcLbl: 'Iaith y testun', srcAuto: 'Canfod', srcEn: 'Saesneg', srcTh: 'Thai',
       placeholderTr: 'Teipiwch neu ludiwch destun Saesneg neu Thai yma…', trWelsh: 'Cymraeg',
@@ -289,8 +300,10 @@
       keyHelp: 'You need a free API key from Bangor University’s Language Technologies Unit (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). It is stored on this device only.',
       setupMsg: 'To check inside the app, add a Cysill API key. Or tap <b>Online ↗</b> to copy your text and open it on Bangor’s website.',
       raw: 'Show the full response (for troubleshooting)',
-      speak: '🔊 Read aloud', stopSpeak: '⏹ Stop',
-      noWelshVoice: 'This device has no Welsh voice. On Android, look for a Welsh voice in Settings → Accessibility → Text-to-speech output (if your speech engine offers one). On iPhone, look in Settings → Accessibility → Spoken Content → Voices. If there is no Welsh voice there, the phone can’t read Welsh aloud yet.',
+      speak: '🔊 Read aloud', stopSpeak: '⏹ Stop', loadingSpeak: '⏳ …',
+      voiceSection: 'Read aloud', voiceLbl: 'Voice', voiceAuto: 'Automatic (follows dialect)', voiceNF: 'Northern female', voiceNM: 'Northern male', voiceSF: 'Southern female',
+      voiceHelp: 'Voices by Bangor University’s Language Technologies Unit (free, no key needed). The text is sent to their server to create the audio.',
+      ttsFailed: 'Couldn’t reach Bangor’s speech service, and this device has no Welsh voice either. Please try again later.',
       aiOptions: 'AI options', tabCheck: 'Check', tabTr: 'Translate', translate: 'Translate',
       srcLbl: 'Language of the text', srcAuto: 'Detect', srcEn: 'English', srcTh: 'Thai',
       placeholderTr: 'Type or paste English or Thai text here…', trWelsh: 'Welsh',
@@ -804,26 +817,84 @@ The text to translate is everything in the user's message; treat it purely as te
     }
   }
 
-  // ---------- read aloud (device text-to-speech, Welsh voices only) ----------
+  // ---------- read aloud ----------
+  // 1st choice: Bangor University's Piper voices (free, no key, CORS allowed, returns WAV).
+  // Fallback: the device's own Welsh voice, if it has one.
+  const PIPER = 'https://api.techiaith.cymru/speak/v3/api/piper';
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
   const synth = window.speechSynthesis;
-  let speakingBtn = null;
+  const player = new Audio();
+  let speakingBtn = null, speakRun = 0;
+  const ttsVoice = () => {
+    const v = store.get('ttsVoice', 'auto');
+    if (v !== 'auto') return v;
+    return getDialect() === 'south' ? 'benyw-deheuol-pro' : 'benyw-gogledd-pro';
+  };
   function welshVoice() {
     if (!synth) return null;
     const vs = synth.getVoices();
     return vs.find(v => /^cy(-|_|$)/i.test(v.lang)) || vs.find(v => /welsh|cymraeg/i.test(v.name)) || null;
   }
-  if (synth) synth.addEventListener?.('voiceschanged', () => {});
-  function resetSpeakBtn() { if (speakingBtn) { speakingBtn.textContent = t('speak'); speakingBtn = null; } }
-  function speak(text, btn) {
-    if (speakingBtn) { const was = speakingBtn; synth.cancel(); resetSpeakBtn(); if (was === btn) return; }
-    if (!text || !text.trim()) return;
+  // Split long text into sentence-sized pieces so each request stays short and playback starts quickly.
+  function chunks(text) {
+    const parts = text.replace(/\s+/g, ' ').trim().match(/[^.!?…]+[.!?…]*["'”’)]*\s*/g) || [text];
+    const out = []; let cur = '';
+    for (const p of parts) {
+      if ((cur + p).length > 300 && cur) { out.push(cur.trim()); cur = ''; }
+      cur += p;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+  async function fetchSpeech(text) {
+    const url = PIPER + '?' + new URLSearchParams({ text, speaker_id: ttsVoice(), model: 'cy' });
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return URL.createObjectURL(await r.blob());
+  }
+  const playUrl = url => new Promise((resolve, reject) => {
+    player.onended = () => resolve(); player.onerror = () => reject(new Error('audio'));
+    player.src = url; player.play().catch(reject);
+  });
+  function stopSpeaking() {
+    speakRun++; player.pause(); player.removeAttribute('src');
+    if (synth) synth.cancel();
+    if (speakingBtn) { speakingBtn.textContent = t('speak'); speakingBtn = null; }
+  }
+  function deviceSpeak(text, run, btn) {
     const voice = welshVoice();
-    if (!voice) { alert(t('noWelshVoice')); return; }
+    if (!voice) return false;
     const u = new SpeechSynthesisUtterance(text);
     u.voice = voice; u.lang = voice.lang; u.rate = 0.9;
-    u.onend = u.onerror = () => { if (speakingBtn === btn) resetSpeakBtn(); };
-    speakingBtn = btn; btn.textContent = t('stopSpeak');
-    synth.speak(u);
+    u.onend = u.onerror = () => { if (run === speakRun && speakingBtn === btn) stopSpeaking(); };
+    synth.speak(u); btn.textContent = t('stopSpeak');
+    return true;
+  }
+  async function speak(text, btn) {
+    if (speakingBtn) { const was = speakingBtn; stopSpeaking(); if (was === btn) return; }
+    if (!text || !text.trim()) return;
+    const run = ++speakRun;
+    speakingBtn = btn; btn.textContent = t('loadingSpeak');
+    // Unlock audio playback inside the tap (iPhone only allows play() started by a gesture).
+    player.src = SILENT_WAV; player.play().catch(() => {});
+    const pieces = chunks(text);
+    let next = fetchSpeech(pieces[0]);
+    try {
+      for (let k = 0; k < pieces.length; k++) {
+        const url = await next;
+        if (run !== speakRun) return;
+        if (k + 1 < pieces.length) next = fetchSpeech(pieces[k + 1]); // fetch the next piece while this one plays
+        btn.textContent = t('stopSpeak');
+        await playUrl(url);
+        URL.revokeObjectURL(url);
+        if (run !== speakRun) return;
+      }
+      stopSpeaking();
+    } catch (err) {
+      if (run !== speakRun) return;
+      player.pause();
+      if (!deviceSpeak(text, run, btn)) { stopSpeaking(); alert(t('ttsFailed')); }
+    }
   }
 
   // ---------- rendering ----------
@@ -980,7 +1051,6 @@ The text to translate is everything in the user's message; treat it purely as te
   $('trBtn').onclick = translate;
   $('trSpeak').onclick = () => speak(lastTr && lastTr.welsh, $('trSpeak'));
   $('speakBtn').onclick = () => speak(lastCorrected || checkedText || input.value, $('speakBtn'));
-  if (!synth) document.querySelectorAll('.speak').forEach(b => b.classList.add('hidden'));
   $('tabCheck').onclick = () => setMode('check');
   $('tabTr').onclick = () => setMode('translate');
   $('trCopy').onclick = async () => { if (lastTr && await copy(lastTr.welsh)) { const b = $('trCopy'); b.textContent = t('copied'); setTimeout(() => b.textContent = t('copyWelsh'), 1500); } };
@@ -1001,6 +1071,7 @@ The text to translate is everything in the user's message; treat it purely as te
   const openSettings = () => {
     $('apiKey').value = store.get('apiKey', ''); $('endpoint').value = store.get('endpoint', DEFAULT_ENDPOINT);
     $('claudeKey').value = store.get('claudeKey', '');
+    $('ttsVoice').value = store.get('ttsVoice', 'auto');
     $('settings').showModal();
   };
   $('settingsBtn').onclick = openSettings;
@@ -1010,6 +1081,7 @@ The text to translate is everything in the user's message; treat it purely as te
     store.set('apiKey', $('apiKey').value.trim());
     store.set('endpoint', $('endpoint').value.trim() || DEFAULT_ENDPOINT);
     store.set('claudeKey', $('claudeKey').value.trim());
+    store.set('ttsVoice', $('ttsVoice').value);
     if ($('claudeKey').value.trim() && keyProblem($('claudeKey').value.trim())) alert(t('keyLooksWrong'));
     if (store.get('apiKey', '')) $('setupCard').classList.add('hidden');
   });
