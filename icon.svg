@@ -1,1 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#00a33b"/><path d="M324.5 86.9 L306.1 94.4 L272.4 91.1 L257.0 94.4 L246.8 104.5 L250.9 96.1 L234.5 82.7 L216.1 76.0 L198.8 77.7 L184.5 94.4 L196.7 109.5 L216.1 122.9 L224.3 124.6 L218.2 138.0 L193.7 158.1 L176.3 181.5 L198.8 176.5 L214.1 164.8 L239.6 161.4 L242.7 179.8 L248.8 194.9 L249.9 221.7 L245.8 245.2 L229.4 272.0 L198.8 292.1 L185.5 297.1 L163.0 308.8 L144.6 310.5 L121.1 330.6 L132.3 349.0 L132.3 364.1 L142.6 367.4 L161.0 370.8 L183.4 369.1 L198.8 360.7 L214.1 359.1 L229.4 369.1 L224.3 377.5 L223.3 387.5 L249.9 385.9 L260.1 382.5 L282.6 397.6 L297.9 406.0 L326.5 416.0 L340.8 406.0 L359.2 392.6 L382.7 380.8 L390.9 374.1 L386.8 345.7 L362.3 322.2 L344.9 302.1 L354.1 280.3 L352.1 256.9 L354.1 235.1 L343.9 220.0 L352.1 201.6 L349.0 183.2 L351.0 158.1 L367.4 149.7 L385.8 153.0 L387.8 143.0 L371.5 129.6 L364.3 116.2 L352.1 109.5 Z" fill="#ffffff"/><path d="M196 300l46 46 96-104" fill="none" stroke="#d30731" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <style>.o{stroke:#5c0a14;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}</style>
+  </defs>
+  <rect width="512" height="512" fill="#00a33b"/>
+  <circle cx="256" cy="250" r="215" fill="#14b84d"/>
+  <g transform="translate(-6 30) scale(0.9) translate(28 0)">
+  <!-- wings -->
+  <path class="o" d="M150 380 L60 300 L95 300 L70 250 L115 268 L110 215 L175 330 Z" fill="#a8061f"/>
+  <path class="o" d="M362 380 L452 300 L417 300 L442 250 L397 268 L402 215 L337 330 Z" fill="#a8061f"/>
+  <!-- body -->
+  <path class="o" d="M130 600 C130 400 175 350 256 350 C337 350 382 400 382 600 Z" fill="#d81e34"/>
+  <path class="o" d="M200 600 C200 440 220 395 256 395 C292 395 312 440 312 600 Z" fill="#ffd27a"/>
+  <path d="M215 430 H297 M208 462 H304 M204 494 H308 M202 526 H310" stroke="#e0a840" stroke-width="7" stroke-linecap="round"/>
+  <!-- horns -->
+  <path class="o" d="M175 140 C160 95 170 65 190 50 C192 85 205 110 215 125 Z" fill="#ffe6a8"/>
+  <path class="o" d="M337 140 C352 95 342 65 322 50 C320 85 307 110 297 125 Z" fill="#ffe6a8"/>
+  <!-- head spikes -->
+  <path class="o" d="M235 108 L256 70 L277 108 Z" fill="#a8061f"/>
+  <!-- ears/frills -->
+  <path class="o" d="M130 210 L80 180 L100 235 L78 262 L132 262 Z" fill="#a8061f"/>
+  <path class="o" d="M382 210 L432 180 L412 235 L434 262 L380 262 Z" fill="#a8061f"/>
+  <!-- head -->
+  <ellipse class="o" cx="256" cy="225" rx="135" ry="120" fill="#e3263c"/>
+  <!-- snout -->
+  <ellipse class="o" cx="256" cy="290" rx="100" ry="62" fill="#f04a5c"/>
+  <ellipse cx="226" cy="268" rx="9" ry="6" fill="#5c0a14"/>
+  <ellipse cx="286" cy="268" rx="9" ry="6" fill="#5c0a14"/>
+  <!-- smile -->
+  <path class="o" d="M196 292 C215 345 297 345 316 292 Z" fill="#7a0d1c"/>
+  <path d="M225 322 C240 312 272 312 287 322 C275 336 237 336 225 322 Z" fill="#ff8fa0"/>
+  <path d="M206 296 H306" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <!-- cheeks -->
+  <ellipse cx="160" cy="265" rx="20" ry="12" fill="#ff8fa0" opacity=".8"/>
+  <ellipse cx="352" cy="265" rx="20" ry="12" fill="#ff8fa0" opacity=".8"/>
+  <!-- open eye -->
+  <ellipse class="o" cx="205" cy="200" rx="30" ry="34" fill="#ffffff"/>
+  <circle cx="212" cy="205" r="17" fill="#1b1b1b"/>
+  <circle cx="218" cy="198" r="6" fill="#ffffff"/>
+  <!-- wink -->
+  <path class="o" d="M282 205 C295 185 322 185 335 205" fill="none" stroke-width="10"/>
+  <path class="o" d="M280 170 L300 160 M330 160 L345 168" fill="none" stroke-width="8"/>
+  <path class="o" d="M180 158 C195 148 220 148 232 158" fill="none" stroke-width="8"/>
+  <!-- arm + thumbs up -->
+  <path class="o" d="M330 425 C362 418 380 405 388 385 L428 398 C420 432 392 455 345 462 Z" fill="#d81e34"/>
+  <!-- thumb -->
+  <path class="o" d="M378 330 C374 300 380 268 396 252 C412 238 432 248 428 270 C425 288 418 305 420 330 Z" fill="#e3263c"/>
+  <path class="o" d="M398 258 C404 250 418 248 422 258" fill="none" stroke-width="6"/>
+  <!-- fist with curled fingers -->
+  <rect class="o" x="360" y="322" width="100" height="88" rx="26" fill="#e3263c"/>
+  <path class="o" d="M372 345 C400 340 430 340 452 345 M372 367 C400 362 430 362 452 367 M374 389 C400 384 430 384 450 389" fill="none" stroke-width="6"/>
+  </g>
+</svg>
