@@ -35,7 +35,9 @@
     display: flex; align-items: center; justify-content: space-between;
     padding: 12px 16px; position: sticky; top: 0; background: var(--bg); z-index: 5;
   }
-  header h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  header h1 { font-size: clamp(17px, 5.2vw, 20px); margin: 0; letter-spacing: -0.01em; white-space: nowrap; }
+  header .row { gap: 6px; flex-wrap: nowrap; }
+  header button.icon { padding: 6px 9px; min-width: 42px; justify-content: center; }
   header h1 span { color: var(--accent); }
   main { max-width: 680px; margin: 0 auto; padding: 0 16px 120px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
@@ -85,6 +87,13 @@
   .models button .cs { font-size: 13px; color: var(--muted); }
   .models button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .models button[aria-pressed="true"] .nm { color: var(--accent); }
+  .hist { display: flex; gap: 8px; align-items: flex-start; border-top: 1px solid var(--line); padding: 10px 0; }
+  .hist:first-child { border-top: 0; }
+  .hist .main { flex: 1; min-width: 0; cursor: pointer; }
+  .hist .txt { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .hist .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .hist .del { min-height: 36px; padding: 4px 10px; }
+  #history { max-height: 85vh; }
   .ok { color: var(--ok); font-weight: 600; }
   .err { color: var(--spell); }
   dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); width: min(560px, calc(100% - 32px)); padding: 18px; }
@@ -101,6 +110,7 @@
 <header>
   <h1>Gwirydd <span>Cymraeg</span></h1>
   <div class="row">
+    <button class="icon" id="historyBtn" aria-label="Hanes / History">🕘</button>
     <button class="icon" id="langBtn" aria-label="Switch language">EN</button>
     <button class="icon" id="settingsBtn" aria-label="Settings">⚙︎</button>
   </div>
@@ -155,6 +165,18 @@
   </div>
 </div>
 
+<dialog id="history">
+  <div class="row" style="justify-content:space-between;margin-bottom:6px">
+    <h2 style="margin:0" data-i18n="history">Hanes</h2>
+    <button id="closeHistory" class="icon" aria-label="Cau / Close">✕</button>
+  </div>
+  <input type="text" id="historySearch" data-i18n-ph="searchHistory" placeholder="Chwilio…" autocomplete="off">
+  <div id="historyList" style="margin-top:8px"></div>
+  <div class="row end" style="margin-top:12px">
+    <button id="clearHistory" data-i18n="clearHistory">Clirio’r hanes</button>
+  </div>
+</dialog>
+
 <dialog id="settings">
   <form method="dialog">
     <h2 style="margin:0 0 4px" data-i18n="settings">Gosodiadau</h2>
@@ -200,7 +222,7 @@
       keyHelp: 'Mae angen allwedd API am ddim gan Uned Technolegau Iaith Prifysgol Bangor (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). Caiff ei chadw ar y ddyfais hon yn unig.',
       setupMsg: 'I wirio yn yr ap ei hun, ychwanegwch allwedd API Cysill. Neu tapiwch <b>Ar-lein ↗</b> i gopïo’ch testun a’i agor ar wefan Bangor.',
       raw: 'Dangos yr ymateb llawn (ar gyfer datrys problemau)',
-      modelPick: 'Model ar gyfer y Gwiriad AI (cost amcangyfrifedig ar gyfer y testun hwn):', best: 'gorau', cheapest: 'rhataf', aiCheck: 'Gwiriad AI', aiSection: 'Gwiriad AI (Claude)', claudeKey: 'Allwedd API Anthropic', model: 'Model',
+      history: 'Hanes', clearHistory: 'Clirio’r hanes', noHistory: 'Dim gwiriadau eto.', confirmClear: 'Dileu’r hanes i gyd?', searchHistory: 'Chwilio…', issuesN: n => n === 0 ? 'dim gwallau' : `${n} mater`, del: 'Dileu', modelPick: 'Model ar gyfer y Gwiriad AI (cost amcangyfrifedig ar gyfer y testun hwn):', best: 'gorau', cheapest: 'rhataf', aiCheck: 'Gwiriad AI', aiSection: 'Gwiriad AI (Claude)', claudeKey: 'Allwedd API Anthropic', model: 'Model',
       aiKeyHelp: 'Gwiriad dyfnach o ramadeg, treigladau a chywair gan Claude. Mae angen allwedd o <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> (talu wrth fynd — nid yw tanysgrifiad Claude Pro yn ei gynnwys). Caiff ei chadw ar y ddyfais hon yn unig.',
       aiSetupMsg: 'Mae angen allwedd API Anthropic ar gyfer y Gwiriad AI. Ychwanegwch hi yn y Gosodiadau (⚙︎).',
       aiChecking: 'Mae Claude wrthi’n darllen…', useCorrected: "Defnyddio'r fersiwn hwn", correctedLabel: 'Fersiwn wedi’i gywiro:',
@@ -220,7 +242,7 @@
       keyHelp: 'You need a free API key from Bangor University’s Language Technologies Unit (<a href="https://api.techiaith.org" target="_blank" rel="noopener">api.techiaith.org</a>). It is stored on this device only.',
       setupMsg: 'To check inside the app, add a Cysill API key. Or tap <b>Online ↗</b> to copy your text and open it on Bangor’s website.',
       raw: 'Show the full response (for troubleshooting)',
-      modelPick: 'Model for the AI check (estimated cost for this text):', best: 'best', cheapest: 'cheapest', aiCheck: 'AI check', aiSection: 'AI check (Claude)', claudeKey: 'Anthropic API key', model: 'Model',
+      history: 'History', clearHistory: 'Clear history', noHistory: 'No checks yet.', confirmClear: 'Delete all history?', searchHistory: 'Search…', issuesN: n => n === 0 ? 'no errors' : `${n} issue${n === 1 ? '' : 's'}`, del: 'Delete', modelPick: 'Model for the AI check (estimated cost for this text):', best: 'best', cheapest: 'cheapest', aiCheck: 'AI check', aiSection: 'AI check (Claude)', claudeKey: 'Anthropic API key', model: 'Model',
       aiKeyHelp: 'A deeper check of grammar, mutations and register by Claude. Needs a key from <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> (pay as you go — a Claude Pro subscription doesn’t include it). Stored on this device only.',
       aiSetupMsg: 'The AI check needs an Anthropic API key. Add it in Settings (⚙︎).',
       aiChecking: 'Claude is reading…', useCorrected: 'Use this version', correctedLabel: 'Corrected version:',
@@ -241,6 +263,7 @@
     document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
     document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
     input.placeholder = t('placeholder');
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
     updateCount();
     if (lastIssues) render();
   }
@@ -339,6 +362,7 @@
       lastCorrected = ''; lastCost = '';
       lastIssues = normalise(data, text);
       render();
+      addHistory({ mode: 'cysill' });
     } catch (err) {
       lastIssues = null;
       $('status').className = 'err';
@@ -517,6 +541,7 @@ Also return "corrected": the whole text with all your suggestions applied and no
       renderModels();
       lastIssues = locate(Array.isArray(data.issues) ? data.issues : [], text);
       render();
+      addHistory({ mode: 'ai', model });
     } catch (err) {
       lastIssues = null;
       let m = err.message;
@@ -607,10 +632,59 @@ Also return "corrected": the whole text with all your suggestions applied and no
     }
   }
 
+  // ---------- history (kept on this device only) ----------
+  const HISTORY_MAX = 50;
+  const loadHistory = () => { try { return JSON.parse(store.get('history', '[]')) || []; } catch { return []; } };
+  const saveHistory = h => store.set('history', JSON.stringify(h.slice(0, HISTORY_MAX)));
+  function addHistory({ mode, model }) {
+    const h = loadHistory();
+    h.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), mode, model: model || null,
+      text: checkedText, issues: JSON.parse(JSON.stringify(lastIssues || [])), corrected: lastCorrected || '', cost: lastCost || ''
+    });
+    saveHistory(h);
+  }
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleString(lang === 'cy' ? 'cy-GB' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    catch { return iso.slice(0, 16).replace('T', ' '); }
+  }
+  function renderHistory() {
+    const list = $('historyList'); list.textContent = '';
+    const q = $('historySearch').value.trim().toLowerCase();
+    const items = loadHistory().filter(e => !q || e.text.toLowerCase().includes(q) || (e.corrected || '').toLowerCase().includes(q));
+    if (!items.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = t('noHistory'); list.append(p); }
+    for (const e of items) {
+      const row = document.createElement('div'); row.className = 'hist';
+      const main = document.createElement('div'); main.className = 'main';
+      const txt = document.createElement('div'); txt.className = 'txt'; txt.textContent = e.text;
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const who = e.mode === 'ai' ? 'AI · ' + ((MODELS.find(m => m.id === e.model) || {}).name || e.model) : 'Cysill';
+      meta.textContent = [fmtDate(e.at), who, t('issuesN')(e.issues.length)].join(' · ');
+      main.append(txt, meta);
+      main.onclick = () => restore(e);
+      const del = document.createElement('button'); del.className = 'del'; del.textContent = t('del');
+      del.onclick = () => { saveHistory(loadHistory().filter(x => x.id !== e.id)); renderHistory(); };
+      row.append(main, del); list.append(row);
+    }
+  }
+  function restore(e) {
+    input.value = e.text; store.set('draft', e.text);
+    checkedText = e.text; lastIssues = JSON.parse(JSON.stringify(e.issues)); lastCorrected = e.corrected || ''; lastCost = e.cost || '';
+    $('setupCard').classList.add('hidden'); $('rawBox').classList.add('hidden');
+    $('resultCard').classList.remove('hidden');
+    updateCount(); render();
+    $('history').close();
+    $('resultCard').scrollIntoView({ behavior: 'smooth' });
+  }
+
   // ---------- events ----------
   input.addEventListener('input', () => { updateCount(); store.set('draft', input.value); });
   $('checkBtn').onclick = check;
   $('aiBtn').onclick = aiCheck;
+  $('historyBtn').onclick = () => { $('historySearch').value = ''; renderHistory(); $('history').showModal(); };
+  $('closeHistory').onclick = () => $('history').close();
+  $('historySearch').addEventListener('input', renderHistory);
+  $('clearHistory').onclick = () => { if (confirm(t('confirmClear'))) { saveHistory([]); renderHistory(); } };
   $('useCorrected').onclick = () => { input.value = lastCorrected; store.set('draft', lastCorrected); checkedText = lastCorrected; lastIssues = []; lastCorrected = ''; updateCount(); render(); };
   $('clearBtn').onclick = () => { input.value = ''; store.set('draft', ''); updateCount(); lastIssues = null; ['resultCard', 'issuesCard'].forEach(id => $(id).classList.add('hidden')); input.focus(); };
   $('pasteBtn').onclick = async () => { try { input.value = await navigator.clipboard.readText(); updateCount(); store.set('draft', input.value); } catch { input.focus(); } };

@@ -6,6 +6,7 @@ A phone-friendly web app for checking Welsh spelling and grammar with Cysill (Ba
 - **Cysill Ar-lein** copies your text and opens Bangor's online checker. No setup needed.
 - In-app checking needs a free Cysill API key from Bangor's Language Technologies Unit (api.techiaith.org). Add it under Settings (⚙︎); it is stored only on your device.
 - **Gwiriad AI** (AI check) asks Claude for a deeper check of grammar, mutations, sentence structure and register, with short explanations and a corrected version. It needs an Anthropic API key from console.anthropic.com (pay as you go, separate from any Claude Pro subscription). The key is stored only on your device and sent only to api.anthropic.com. Each check shows its estimated cost.
+- **Hanes** (History, 🕘) keeps your last 50 checks on this device: search them, tap one to bring back its text and results, or delete them.
 - Installable as an app ("Add to Home Screen"). On Android you can share text into it from other apps.
 
 `vendor/` contains a browser build of the official Anthropic TypeScript SDK (MIT licence).
