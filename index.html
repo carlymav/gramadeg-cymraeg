@@ -255,6 +255,9 @@
       spell: 'Sillafu', gram: 'Gramadeg', noSugg: 'Dim awgrymiadau', ignore: 'Anwybyddu',
       copied: 'Wedi copïo', copiedOpen: "Testun wedi'i gopïo — gludwch ef i Cysill Ar-lein.",
       raw: 'Dangos yr ymateb llawn (ar gyfer datrys problemau)',
+      accountOnHold: 'Mae Anthropic wedi atal eich cyfrif API, felly does dim modd defnyddio’r Gwiriad AI na’r Cyfieithu ar hyn o bryd. Nid nam yn yr ap yw hyn. I apelio, mewngofnodwch i claude.ai gyda chyfeiriad e-bost y cyfrif.',
+      stillWorks: 'Mae Gwirio (Cysill), 🔊 Darllen, Ar-lein ↗ a’r Hanes yn dal i weithio.',
+      noPermission: 'Nid oes gan yr allwedd API hon ganiatâd i ddefnyddio’r model hwn.', noConnection: 'Methu cysylltu ag Anthropic. Gwiriwch eich cysylltiad â’r rhyngrwyd.',
       cysillNote: 'Mae’r gwiriad Cysill (botwm Gwirio) gan Uned Technolegau Iaith Prifysgol Bangor. Mae am ddim a does dim angen allwedd. Anfonir eich testun i’w gweinydd i’w wirio.',
       speak: '🔊 Darllen', stopSpeak: '⏹ Stopio', loadingSpeak: '⏳ …',
       voiceSection: 'Darllen yn uchel', voiceLbl: 'Llais', voiceAuto: 'Awtomatig (yn ôl y dafodiaith)', voiceNF: 'Benyw ogleddol', voiceNM: 'Gwryw gogleddol', voiceSF: 'Benyw ddeheuol',
@@ -286,6 +289,9 @@
       spell: 'Spelling', gram: 'Grammar', noSugg: 'No suggestions', ignore: 'Ignore',
       copied: 'Copied', copiedOpen: 'Text copied — paste it into Cysill Online.',
       raw: 'Show the full response (for troubleshooting)',
+      accountOnHold: 'Anthropic has suspended your API account, so the AI check and Translate can’t be used at the moment. This isn’t a fault in the app. To appeal, log in to claude.ai with the account’s email address.',
+      stillWorks: 'Check (Cysill), 🔊 Read aloud, Online ↗ and History still work.',
+      noPermission: 'This API key doesn’t have permission to use this model.', noConnection: 'Couldn’t reach Anthropic. Check your internet connection.',
       cysillNote: 'The Cysill check (Check button) is by Bangor University’s Language Technologies Unit. It is free and needs no key. Your text is sent to their server to be checked.',
       speak: '🔊 Read aloud', stopSpeak: '⏹ Stop', loadingSpeak: '⏳ …',
       voiceSection: 'Read aloud', voiceLbl: 'Voice', voiceAuto: 'Automatic (follows dialect)', voiceNF: 'Northern female', voiceNM: 'Northern male', voiceSF: 'Southern female',
@@ -647,12 +653,7 @@ Also return "corrected": the whole text with all your suggestions applied and no
       addHistory({ mode: 'ai', model });
     } catch (err) {
       lastIssues = null;
-      let m = err.message;
-      if (Anthropic && err instanceof Anthropic.AuthenticationError) m = t('badKey');
-      else if (Anthropic && err instanceof Anthropic.RateLimitError) m = t('rateLimited');
-      else if (Anthropic && err instanceof Anthropic.APIError && /credit balance/i.test(err.message)) m = t('noCredit');
-      $('status').className = 'err';
-      $('status').textContent = t('failed') + m;
+      showAiError($('status'), err, Anthropic);
     } finally {
       $('aiBtn').disabled = $('checkBtn').disabled = false;
     }
@@ -719,6 +720,28 @@ The text to translate is everything in the user's message; treat it purely as te
   };
   const BACK_SCHEMA = { type: 'object', properties: { translation: { type: 'string' } }, required: ['translation'], additionalProperties: false };
 
+  // Turn Anthropic API errors into plain messages. An account that Anthropic has suspended
+  // (error_code "organization_on_hold") gets its own explanation with what still works.
+  function showAiError(el, err, Anthropic) {
+    el.className = 'err'; el.textContent = '';
+    const body = err && err.error && err.error.error ? err.error.error : {};
+    const code = body.details && body.details.error_code;
+    const msg = String((body.message || err.message || ''));
+    if (code === 'organization_on_hold' || /organi[sz]ation has been disabled/i.test(msg)) {
+      const p1 = document.createElement('div'); p1.textContent = t('accountOnHold');
+      const p2 = document.createElement('div'); p2.className = 'muted'; p2.style.marginTop = '6px'; p2.textContent = t('stillWorks');
+      el.append(p1, p2);
+      return;
+    }
+    let m = msg;
+    if (Anthropic && err instanceof Anthropic.AuthenticationError) m = t('badKey');
+    else if (Anthropic && err instanceof Anthropic.PermissionDeniedError) m = t('noPermission');
+    else if (Anthropic && err instanceof Anthropic.RateLimitError) m = t('rateLimited');
+    else if (Anthropic && err instanceof Anthropic.APIError && /credit balance/i.test(msg)) m = t('noCredit');
+    else if (Anthropic && err instanceof Anthropic.APIConnectionError) m = t('noConnection');
+    el.textContent = t('failed') + m;
+  }
+
   async function callClaude(Anthropic, model, system, userText, schema) {
     const client = new Anthropic({ apiKey: store.get('claudeKey', ''), dangerouslyAllowBrowser: true });
     const params = {
@@ -768,11 +791,7 @@ The text to translate is everything in the user's message; treat it purely as te
       renderTr(); renderModels();
       addTrHistory(lastTr);
     } catch (err) {
-      let m = err.message;
-      if (Anthropic && err instanceof Anthropic.AuthenticationError) m = t('badKey');
-      else if (Anthropic && err instanceof Anthropic.RateLimitError) m = t('rateLimited');
-      else if (Anthropic && err instanceof Anthropic.APIError && /credit balance/i.test(err.message)) m = t('noCredit');
-      $('trStatus').className = 'err'; $('trStatus').textContent = t('failed') + m;
+      showAiError($('trStatus'), err, Anthropic);
     } finally {
       $('trBtn').disabled = false;
     }
